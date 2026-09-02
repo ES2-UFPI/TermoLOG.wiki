@@ -26,3 +26,5 @@ O **TermoLOG** é uma solução digital de monitoramento inteligente de temperat
 | João Pedro Saleh de Sousa               | [AthomicalGD](https://github.com/AthomicalGD)               |
 
 ---
+
+### [Product Backlog](https://github.com/orgs/ES2-UFPI/projects/118)
