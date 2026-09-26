@@ -10,9 +10,9 @@
 - [Planejamento das Iterações](Planejamento-das-Iterações)
 
 ### Tutoriais
-- [ESP32 & DHT22](Tutorial:-ESP32-&-DHT22)
-- [Bluetooth Low Energy (BLE)](Tutorial:-Bluetooth-Low-Energy-(BLE))
-- [FastAPI](Tutorial:-FastAPI)
-- [PostgreSQL](Tutorial:-PostgreSQL)
-- [Docker](Tutorial:-Docker)
-- [React Native & TypeScript](Tutorial:-React-Native-&-TypeScript)
+- [ESP32 & DHT22](Tutorial-ESP32-&-DHT22)
+- [Bluetooth Low Energy (BLE)](Tutorial-Bluetooth-Low-Energy-(BLE))
+- [FastAPI](Tutorial-FastAPI)
+- [PostgreSQL](Tutorial-PostgreSQL)
+- [Docker](Tutorial-Docker)
+- [React Native & TypeScript](Tutorial-React-Native-&-TypeScript)
