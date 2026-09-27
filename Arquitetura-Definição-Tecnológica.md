@@ -1,7 +1,5 @@
 # Definição Tecnológica — TermoLOG
 
-> Equipe CMDBD Soluções
-
 ## 1. Visão geral da arquitetura
 
 ```
