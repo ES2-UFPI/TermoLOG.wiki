@@ -155,8 +155,6 @@ def listar_leituras(sala_id: int):
 
 Rodando com `uvicorn main:app --reload`, um `POST` em `/leituras` grava uma leitura no Postgres, e um `GET` em `/salas/1/leituras` devolve o histórico daquela sala — o mesmo fluxo que o nó central dedicado vai usar para enviar dados via HTTPS.
 
-> Este exemplo usa SQL puro via SQLAlchemy `text()` por ser mais direto para quem está aprendendo. Ao evoluir o projeto, considerem migrar para o ORM do SQLAlchemy (`declarative_base`, modelos como classes Python) para reduzir SQL manual espalhado pelo código.
-
 ---
 
 ## 5. Exemplo de tecnologia específica: séries temporais com `TIMESTAMPTZ` e agregações
@@ -172,7 +170,6 @@ GROUP BY hora
 ORDER BY hora;
 ```
 
-Isso já resolve boa parte do que um dashboard de monitoramento precisa (gráfico de médias por período) sem depender de nenhuma ferramenta externa. Se o volume de leituras crescer muito, vale avaliar a extensão [[TimescaleDB](https://docs.timescale.com/)](https://docs.timescale.com/) para otimizar esse tipo de consulta — mas não é necessário para começar.
 
 ---
 
