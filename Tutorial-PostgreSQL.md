@@ -1,5 +1,7 @@
 # Tutorial: PostgreSQL no TermoLOG
 
+> Tutorial em vídeo: https://youtu.be/kBD01n0QrTc
+
 Guia básico para qualquer integrante da equipe começar a usar PostgreSQL no projeto. Cobre instalação, um exemplo funcional inicial, persistência (local e no servidor) e a integração com o backend FastAPI.
 
 ---
