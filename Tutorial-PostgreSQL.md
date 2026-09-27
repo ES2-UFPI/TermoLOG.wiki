@@ -121,7 +121,7 @@ No TermoLOG, quem fala com o Postgres não é o front-end nem o nó de borda dir
 ### 4.1 Dependências
 
 ```bash
-pip install fastapi uvicorn sqlalchemy psycopg2-binary
+pip install fastapi uvicorn sqlalchemy psycopg
 ```
 
 ### 4.2 Exemplo mínimo de API que grava e lê leituras
