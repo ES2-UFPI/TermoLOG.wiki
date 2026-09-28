@@ -2,6 +2,8 @@
 
 Neste tutorial vamos criar uma API REST com **FastAPI** que faz o CRUD de registros num banco **SQLite** usando **SQLModel**.
 
+Tutorial em vídeo: https://youtu.be/zpD6kOfctxM
+
 ---
 
 ## 1. Preparando o ambiente
