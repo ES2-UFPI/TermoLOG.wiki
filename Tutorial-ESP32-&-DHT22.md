@@ -12,7 +12,8 @@ folha de dados da placa: https://documentation.espressif.com/esp32-wroom-32_data
 O modulo DHT22 é um sensor de temperatura e umidade que permite fazer leituras de temperaturas entre -40 a +80 graus Celsius e umidade entre 0 a 100%.
 
 ## Arduino IDE
-
+1. Instalação
+visite a página releases do repositorio do arduino ide e baixe a versão correspondete a sua máquina: https://github.com/arduino/arduino-ide/releases
 ## Wokiwi
 
 ## Bibliotecas
