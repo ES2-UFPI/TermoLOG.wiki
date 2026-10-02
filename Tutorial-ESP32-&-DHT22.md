@@ -103,19 +103,23 @@ O [Wokwi](https://wokwi.com) simula o ESP32 no navegador, então dá para testar
 
 ### Código (`sketch.ino`)
 
-O ciclo acorda o nó (LED aceso), lê o DHT22 com até 3 tentativas, lê a tensão no ADC e imprime o resultado na serial. No lugar do `Serial.printf` entraria o envio por Wi-Fi/MQTT/HTTP.
+Led acende quando o nó acorda e a temperatura ou a humidade estão acima de 75(valor absoluto)
 
 ```cpp
 #include <DHT.h>
 
 #define PIN_DHT   4    // DATA do DHT22 (pull-up 10k a 3V3)
-#define PIN_LED   25   // LED de status
+#define PIN_LED   25   // LED de alerta
 #define PIN_VBAT  34   // ADC1, só entrada
 
 // Para teste no Wokwi: 5 s. No protótipo real use 600000 (600 s).
 const unsigned long INTERVALO_MS = 5000;
 const int TENTATIVAS = 3;
 const unsigned long ESPERA_RETRY_MS = 2100;
+
+// Limites de alerta
+const float LIMITE_UMID_PCT = 75.0;
+const float LIMITE_TEMP_C   = 75.0;
 
 DHT dht(PIN_DHT, DHT22);
 
@@ -128,8 +132,6 @@ void setup() {
 }
 
 void loop() {
-  digitalWrite(PIN_LED, HIGH);  // nó acordado
-
   float t = NAN, h = NAN;
   for (int i = 1; i <= TENTATIVAS; i++) {
     h = dht.readHumidity();
@@ -143,15 +145,19 @@ void loop() {
 
   if (isnan(h) || isnan(t)) {
     Serial.println("Sem leitura valida do DHT22");
+    digitalWrite(PIN_LED, LOW);
   } else {
+    bool alerta = (h > LIMITE_UMID_PCT) || (t > LIMITE_TEMP_C);
+    digitalWrite(PIN_LED, alerta);
+
     // Aqui entraria o envio (Wi-Fi/MQTT/HTTP). No teste, apenas serial.
-    Serial.printf("ENVIO -> temp=%.1f C | umid=%.1f %% | vbat_adc=%d mV\n",
-                  t, h, vbat_mV);
+    Serial.printf("ENVIO -> temp=%.1f C | umid=%.1f %% | vbat_adc=%d mV | %s\n",
+                  t, h, vbat_mV, alerta ? "ALERTA" : "ok");
   }
 
-  digitalWrite(PIN_LED, LOW);   // fim do ciclo
   delay(INTERVALO_MS);
 }
+
 ```
 
 ### Como testar
