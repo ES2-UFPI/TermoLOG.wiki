@@ -23,6 +23,8 @@ Baixe a versão correspondente ao seu sistema na página de [releases do Arduino
    <img width="264" height="204" alt="Boards Manager" src="https://github.com/user-attachments/assets/09b80003-33ec-4350-9cb1-69d190b82017" />
 
 2. Selecione a placa **ESP32 Dev Module** e a porta em que ela está conectada ao computador.
+<img width="781" height="537" alt="image" src="https://github.com/user-attachments/assets/d1bec650-6f3e-448f-b65a-8fdbe4688283" />
+> Exemplo de caso certo
 3. Cole o código abaixo, clique em **Verificar** na barra superior e depois em **Upload**.
 
 ```cpp
