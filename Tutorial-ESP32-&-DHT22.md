@@ -180,3 +180,6 @@ Adafruit Unified Sensor
 ```
 
 Na Arduino IDE, instale as duas pelo **Library Manager**.
+
+## video de tutorial 
+https://www.youtube.com/watch?v=5n4TYagbHRQ
