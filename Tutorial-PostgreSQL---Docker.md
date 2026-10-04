@@ -1,4 +1,4 @@
-# Tutorial: PostgreSQL no TermoLOG
+# Tutorial: PostgreSQL + Docker no TermoLOG
 
 > Tutorial em vídeo: https://youtu.be/kBD01n0QrTc
 
