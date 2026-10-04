@@ -45,7 +45,7 @@ As histórias US06, US22 e US23 ficaram fora deste semestre.
 
 | História de Usuário | Atividades planejadas na Sprint | Pontos | Responsável(is) |
 |---|---|---:|---|
-| Registro automático de leituras [#1](https://github.com/ES2-UFPI/TermoLOG/issues/1) | Ler o DHT22 e enviar a leitura por BLE no nó de borda; receber por BLE e enviar por HTTPS no nó central; criar o endpoint que recebe as leituras; criar a tabela de leituras; subir a API e o banco com Docker Compose. | 13 | Davi Sousa, João Pedro, Luanderson Carvalho |
+| Registro automático de leituras [#1](https://github.com/ES2-UFPI/TermoLOG/issues/1) | Ler o DHT22 e enviar a leitura por LoRa/LoRaWAN no nó de borda; receber por LoRa/LoRaWAN e enviar por HTTPS no nó central; criar o endpoint que recebe as leituras; criar a tabela de leituras; subir a API e o banco com Docker Compose. | 13 | Davi Sousa, João Pedro, Luanderson Carvalho |
 | ID único por sensor [#4](https://github.com/ES2-UFPI/TermoLOG/issues/4) | Criar o cadastro de sensores com ID único e vinculado à sala; recusar leituras de sensores não cadastrados. | 3 | Luanderson Carvalho |
 | Faixas de referência [#11](https://github.com/ES2-UFPI/TermoLOG/issues/11) | Cadastrar a faixa mínima e máxima de temperatura e umidade por sala; verificar se cada leitura está dentro da faixa. | 5 | João Pedro |
 | Painel central [#9](https://github.com/ES2-UFPI/TermoLOG/issues/9) | Criar a tela do painel com todas as salas; destacar as salas fora da faixa; atualizar os dados sem recarregar a página. | 8 | Victor Kauan |
