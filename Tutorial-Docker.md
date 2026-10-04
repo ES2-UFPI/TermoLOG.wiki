@@ -1,3 +1,0 @@
-# Tutorial: Docker
-
-> 🚧 Em construção.
