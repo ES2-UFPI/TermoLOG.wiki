@@ -6,13 +6,13 @@ Os módulos seguem as camadas descritas na [Visão Geral](Arquitetura-Visão-Ger
 
 ### 1.1 Nó de borda
 
-Roda em cada ESP32 com DHT22. Lê o sensor no intervalo configurado, compara com a faixa da sala, liga ou desliga o alarme local e envia a leitura para o nó central por BLE. Entre uma leitura e outra fica em deep sleep para economizar bateria.
+Roda em cada ESP32 com DHT22. Lê o sensor no intervalo configurado, compara com a faixa da sala, liga ou desliga o alarme local e envia a leitura para o nó central por LoRa/LoRaWAN. Entre uma leitura e outra fica em deep sleep para economizar bateria.
 
 **Histórias relacionadas:** US01, US03, US21
 
 ### 1.2 Nó central
 
-Recebe as leituras dos nós de borda por BLE e envia em lote para a API por HTTPS. As leituras ficam numa fila até a API confirmar o recebimento, então nada se perde se a internet cair. A cada envio ele também pergunta à API se há configuração nova para algum nó (frequência de leitura ou faixa) e repassa por BLE.
+Recebe as leituras dos nós de borda por LoRa/LoRaWAN e envia em lote para a API por HTTPS. As leituras ficam numa fila até a API confirmar o recebimento, então nada se perde se a internet cair. A cada envio ele também pergunta à API se há configuração nova para algum nó (frequência de leitura ou faixa) e repassa por LoRa/LoRaWAN.
 
 **Histórias relacionadas:** US01, US03
 
