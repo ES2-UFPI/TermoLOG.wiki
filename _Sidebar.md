@@ -11,8 +11,7 @@
 
 ### Tutoriais
 - [ESP32 & DHT22](Tutorial-ESP32-&-DHT22)
-- [Bluetooth Low Energy (BLE)](Tutorial-Bluetooth-Low-Energy-(BLE))
 - [FastAPI](Tutorial-FastAPI)
-- [PostgreSQL](Tutorial-PostgreSQL)
+- [PostgreSQL + Docker](Tutorial-PostgreSQL---Docker)
 - [Docker](Tutorial-Docker)
 - [React Native & TypeScript](Tutorial-React-Native-&-TypeScript)
