@@ -13,5 +13,4 @@
 - [ESP32 & DHT22](Tutorial-ESP32-&-DHT22)
 - [FastAPI](Tutorial-FastAPI)
 - [PostgreSQL + Docker](Tutorial-PostgreSQL---Docker)
-- [Docker](Tutorial-Docker)
 - [React Native & TypeScript](Tutorial-React-Native-&-TypeScript)
