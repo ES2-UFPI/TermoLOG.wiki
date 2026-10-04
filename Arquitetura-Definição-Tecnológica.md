@@ -3,7 +3,7 @@
 ## 1. Visão geral da arquitetura
 
 ```
-[Nó de borda: microcontrolador + sensor] --(BLE)--> [Nó central dedicado] --(HTTPS)--> [Backend FastAPI] --(SQL)--> [PostgreSQL]
+[Nó de borda: microcontrolador + sensor] --(LoRa)--> [Nó central dedicado] --(HTTPS)--> [Backend FastAPI] --(SQL)--> [PostgreSQL]
                                                                                                 |
                                                                                           [Dashboard Web React Native/TS]
 ```
@@ -16,16 +16,16 @@ O sistema tem três camadas: **nós de borda** (percepção e decisão local), *
 
 | Item | Escolha | Justificativa |
 |---|---|---|
-| Microcontrolador | **ESP32** | Wi-Fi/BLE integrados nativamente, deep sleep de baixo consumo, ADC e GPIO suficientes para o sensor |
+| Microcontrolador | **ESP32** | Wi-Fi/BLE integrados nativamente, deep sleep de baixo consumo, ADC e GPIO suficientes para o sensor, compatível com módulos LoRa via SPI |
 | Sensor | **DHT22 / AM2302** | temperatura e umidade em um único componente, custo e precisão adequados ao caso de uso |
 
 ---
 
 ## 3. Comunicação
 
-### 3.1 Nó de borda → nó central dedicado: Bluetooth Low Energy (BLE)
+### 3.1 Nó de borda → nó central dedicado: LoRa/LoRaWAN
 
-Cada nó ESP32 envia suas leituras agregadas ao nó central dedicado via BLE. Vantagens para este trecho da arquitetura:
+Cada nó ESP32 envia suas leituras agregadas ao nó central dedicado via LoRa. Vantagens para este trecho da arquitetura:
 
 - Nativo no ESP32, sem hardware de rádio adicional
 - Baixo consumo de energia, adequado a nós alimentados por bateria
@@ -33,7 +33,7 @@ Cada nó ESP32 envia suas leituras agregadas ao nó central dedicado via BLE. Va
 
 ### 3.2 Nó central dedicado → servidor: HTTPS
 
-O nó central dedicado concentra as leituras recebidas via BLE dos nós de borda e as encaminha ao backend por **HTTPS**, usando uma API REST exposta pelo FastAPI. Vantagens:
+O nó central dedicado concentra as leituras recebidas via LoRa/LoRaWAN dos nós de borda e as encaminha ao backend por **HTTPS**, usando uma API REST exposta pelo FastAPI. Vantagens:
 
 - Protocolo padrão, com suporte nativo em bibliotecas HTTP para ESP32/microcontroladores com Wi-Fi
 - Criptografia em trânsito entre o nó central e o servidor
@@ -70,7 +70,7 @@ Funcionalidades previstas: visão geral das salas monitoradas, histórico de lei
 ## 6. Resumo da stack
 
 - **Nó de borda:** ESP32 + DHT22
-- **Comunicação nó → nó central:** Bluetooth Low Energy (BLE)
+- **Comunicação nó → nó central:** LoRa/LoRaWAN
 - **Comunicação nó central → servidor:** HTTPS (API REST)
 - **Backend:** FastAPI (Python) + PostgreSQL, containerizado com Docker
 - **Frontend:** React Native + TypeScript
