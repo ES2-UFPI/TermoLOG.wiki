@@ -46,7 +46,7 @@ Abre um alerta quando uma leitura sai da faixa da sala ou quando a sala fica sem
 
 ### 2.4 Notificações
 
-Envia o alerta pelos canais que cada usuário escolheu no perfil: e-mail, push, WhatsApp ou SMS. Se o envio falhar em um canal, os outros continuam funcionando. Fora do horário comercial, o aviso vai para o contato de plantão.
+Envia o alerta pelos canais que cada usuário escolheu no perfil: e-mail, push, Telegram. Se o envio falhar em um canal, os outros continuam funcionando. Fora do horário comercial, o aviso vai para o contato de plantão.
 
 **Componentes previstos:** `NotificacaoService`, `CanalNotificacao`, `CanalEmail`, `CanalPush`, `CanalWhatsApp`, `CanalSMS`
 
@@ -89,7 +89,7 @@ Segue a estrutura do [tutorial de React](Tutorial-React-Native-&-TypeScript), co
 
 Usado em dois pontos do backend: nas notificações e na exportação dos relatórios.
 
-Na US17 o usuário escolhe por quais canais quer receber os alertas, e pode escolher mais de um. Cada canal envia de um jeito diferente (servidor SMTP no e-mail, API de um provedor no WhatsApp e no SMS, serviço de push), mas para o módulo de notificações isso não importa: ele só precisa enviar o alerta. Por isso cada canal vira uma classe com o mesmo método `enviar`, e o serviço percorre os canais escolhidos pelo usuário.
+Na US17 o usuário escolhe por quais canais quer receber os alertas, e pode escolher mais de um. Cada canal envia de um jeito diferente (servidor SMTP no e-mail, via Telegram, serviço de push), mas para o módulo de notificações isso não importa: ele só precisa enviar o alerta. Por isso cada canal vira uma classe com o mesmo método `enviar`, e o serviço percorre os canais escolhidos pelo usuário.
 
 ```python
 class CanalNotificacao(ABC):
@@ -114,6 +114,6 @@ def notificar(usuario, alerta):
             registrar_falha(alerta, nome)
 ```
 
-Assim dá para começar só com e-mail e push e adicionar WhatsApp e SMS depois, criando uma classe para cada um, sem mexer na função `notificar`. O `try` dentro do laço atende o critério da US17 de que a falha em um canal não impede o envio pelos outros.
+Assim dá para começar só com e-mail e push e adicionar Telegram depois, criando uma classe para cada um, sem mexer na função `notificar`. O `try` dentro do laço atende o critério da US17 de que a falha em um canal não impede o envio pelos outros.
 
 Na exportação (US15) a ideia é a mesma: o usuário escolhe PDF, Excel ou CSV, e cada formato é uma classe (`ExportadorPDF`, `ExportadorExcel`, `ExportadorCSV`) com o mesmo método `exportar`. O relatório monta os dados uma vez só, e quem decide o formato do arquivo é o exportador escolhido.
