@@ -1,5 +1,9 @@
 <p align="center">
-<img width="480" alt="Logo TermoLOG" src="https://github.com/user-attachments/assets/77d8ed6e-7010-4474-bd43-db6e2071698f" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/ES2-UFPI/TermoLOG/images/logo-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/wiki/ES2-UFPI/TermoLOG/images/logo-light.png">
+  <img alt="TermoLOG" src="https://raw.githubusercontent.com/wiki/ES2-UFPI/TermoLOG/images/logo-light.png" width="420">
+</picture>
 </p>
 
 
