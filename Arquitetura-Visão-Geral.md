@@ -6,7 +6,7 @@ flowchart LR
     NC -- "HTTPS (VPN)" --> API["API FastAPI"]
     API --> DB[("PostgreSQL")]
     WEB["Dashboard web<br/>React + TypeScript"] -- HTTPS --> API
-    API --> NOT["E-mail, push,<br/>WhatsApp e SMS"]
+    API --> NOT["E-mail, push<br/>e Telegram"]
 ```
 
 O TermoLOG é dividido em quatro partes: os nós de borda, o nó central, o servidor e o dashboard web.
@@ -21,8 +21,8 @@ O **dashboard web** é feito em React com TypeScript. É por ele que o usuário 
 
 ## Exemplo de fluxo
 
-Quando um nó de borda faz uma leitura, ele envia para o nó central, que repassa para a API. A API grava a leitura no PostgreSQL e verifica se ela está dentro da faixa configurada para a sala. Se estiver fora, um alerta é aberto e os responsáveis são avisados pelos canais que escolheram (e-mail, push, WhatsApp ou SMS). No dashboard, a sala aparece destacada até alguém reconhecer o alerta e registrar a ação corretiva.
+Quando um nó de borda faz uma leitura, ele envia para o nó central, que repassa para a API. A API grava a leitura no PostgreSQL e verifica se ela está dentro da faixa configurada para a sala. Se estiver fora, um alerta é aberto e os responsáveis são avisados pelos canais que escolheram (e-mail, push ou Telegram). No dashboard, a sala aparece destacada até alguém reconhecer o alerta e registrar a ação corretiva.
 
 ## Outros
 
-O TermoLOG utiliza bibliotecas e frameworks de terceiros em todas as camadas. No firmware dos ESP32 são usados o core Arduino da Espressif (Wi-Fi, BLE e deep sleep), a DHT sensor library da Adafruit para ler o sensor e a ArduinoJson para montar os dados enviados à API. No servidor são usados o FastAPI com Pydantic para a API e a validação dos dados, o SQLModel para acesso ao PostgreSQL e o Docker Compose para subir a API e o banco juntos. No dashboard são usados React, TypeScript, Vite, React Router para a navegação e Recharts para os gráficos. Para enviar os alertas, a API vai usar serviços externos de e-mail, push, WhatsApp e SMS.
+O TermoLOG utiliza bibliotecas e frameworks de terceiros em todas as camadas. No firmware dos ESP32 são usados o core Arduino da Espressif (Wi-Fi, BLE e deep sleep), a DHT sensor library da Adafruit para ler o sensor e a ArduinoJson para montar os dados enviados à API. No servidor são usados o FastAPI com Pydantic para a API e a validação dos dados, o SQLModel para acesso ao PostgreSQL e o Docker Compose para subir a API e o banco juntos. No dashboard são usados React, TypeScript, Vite, React Router para a navegação e Recharts para os gráficos. Para enviar os alertas, a API vai usar serviços externos de e-mail, push e Telegram.

@@ -48,7 +48,7 @@ Abre um alerta quando uma leitura sai da faixa da sala ou quando a sala fica sem
 
 Envia o alerta pelos canais que cada usuário escolheu no perfil: e-mail, push, Telegram. Se o envio falhar em um canal, os outros continuam funcionando. Fora do horário comercial, o aviso vai para o contato de plantão.
 
-**Componentes previstos:** `NotificacaoService`, `CanalNotificacao`, `CanalEmail`, `CanalPush`, `CanalWhatsApp`, `CanalSMS`
+**Componentes previstos:** `NotificacaoService`, `CanalNotificacao`, `CanalEmail`, `CanalPush`, `CanalTelegram`
 
 **Histórias relacionadas:** US17, US20
 
