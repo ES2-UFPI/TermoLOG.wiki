@@ -22,6 +22,7 @@
 &emsp;<img src="https://api.iconify.design/octicon/tools-16.svg?color=%23848d97" width="14" height="14" alt="">&nbsp; [Definição Tecnológica](Arquitetura-Definição-Tecnológica)<br>
 &emsp;<img src="https://api.iconify.design/octicon/package-16.svg?color=%23848d97" width="14" height="14" alt="">&nbsp; [Detalhamento dos Módulos](Arquitetura-Detalhamento-dos-Módulos)<br>
 &emsp;<img src="https://api.iconify.design/octicon/server-16.svg?color=%23848d97" width="14" height="14" alt="">&nbsp; [Diagrama de Implantação](Arquitetura-Diagrama-de-Implantação)<br>
+&emsp;<img src="https://api.iconify.design/octicon/plug-16.svg?color=%23848d97" width="14" height="14" alt="">&nbsp; [Contrato de API](Arquitetura-Contrato-de-API)<br>
 &emsp;<img src="https://api.iconify.design/octicon/question-16.svg?color=%23848d97" width="14" height="14" alt="">&nbsp; [Pontos em Aberto](Arquitetura-Pontos-em-Aberto)
 
 </details>
