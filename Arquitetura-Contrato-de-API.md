@@ -1,9 +1,9 @@
 # Contrato de API
 
-Esta página define como o backend conversa com os outros dois lados do sistema:
+Esta página define como o backend conversa com os outros dois lados do sistema, sempre por HTTPS com uma API REST no FastAPI:
 
-1. **Gateway ↔ backend**, por MQTT, através do broker Mosquitto na sede.
-2. **Dashboard ↔ backend**, por HTTPS, com uma API REST no FastAPI.
+1. **Gateway (nó central) ↔ backend**: envio das leituras e retorno de configuração e comandos.
+2. **Dashboard ↔ backend**: tudo o que o painel web mostra e altera.
 
 O contrato existe para que firmware, backend e frontend possam ser desenvolvidos em paralelo ([#28](https://github.com/ES2-UFPI/TermoLOG/issues/28)). Qualquer mudança nele deve ser combinada com quem implementa os lados afetados.
 
@@ -12,65 +12,55 @@ O contrato existe para que firmware, backend e frontend possam ser desenvolvidos
 - Todo payload é JSON em UTF-8.
 - Datas e horas seguem a ISO 8601 com fuso, por exemplo `2026-10-16T14:30:00-03:00`. O backend grava em UTC. O gateway precisa sincronizar o relógio por NTP antes de enviar leituras.
 - Temperatura em °C e umidade em % de umidade relativa, os dois como número decimal.
-- IDs de sala, sensor, gateway, alerta e usuário são inteiros gerados pelo backend.
-- Os erros da API REST usam o formato padrão do FastAPI: `{ "detail": "mensagem" }`. Nos erros de validação (422), o `detail` é a lista de campos inválidos.
+- IDs de sala, sensor, gateway, comando, alerta e usuário são inteiros gerados pelo backend.
+- Os erros usam o formato padrão do FastAPI: `{ "detail": "mensagem" }`. Nos erros de validação (422), o `detail` é a lista de campos inválidos.
 
 ---
 
-## 1. Gateway ↔ backend (MQTT)
+## 1. Gateway ↔ backend
+
+O gateway fica atrás do NAT da filial, sem IP público, então **o backend nunca chama o gateway**. Toda conversa começa com o gateway enviando um lote, e tudo o que o backend precisa mandar de volta (confirmação, configuração nova e comandos) vai **na resposta** desse envio.
 
 ```mermaid
 sequenceDiagram
+    participant N as Nó de borda
     participant G as Gateway (nó central)
-    participant B as Broker (Mosquitto)
     participant A as Backend
-    G->>B: CONNECT (TLS, usuário = gateway_id, senha = chave de API)
-    B-->>G: CONNACK
-    G->>B: SUBSCRIBE termolog/{id}/config e termolog/{id}/leituras/ack
-    B-->>G: config retida (última versão)
-    G->>B: PUBLISH termolog/{id}/leituras (lote)
-    B->>A: lote
-    A->>A: valida e grava
-    A->>B: PUBLISH termolog/{id}/leituras/ack
-    B-->>G: ack
-    G->>G: remove o lote da fila
+    N->>G: leitura (LoRa)
+    G->>G: guarda na fila
+    G->>A: POST /gateways/{id}/leituras (lote)
+    A-->>G: 201 (ack + config nova + comandos)
+    G->>G: tira o lote da fila e guarda os comandos por sensor
+    N->>G: próxima leitura (LoRa)
+    G-->>N: ack + comando pendente, na janela de recepção do nó
+    N->>N: executa (ex. apita) e volta ao deep sleep
 ```
 
-### 1.1 Conexão
+### 1.1 Autenticação
 
-- Broker Mosquitto na sede, porta **8883**, com TLS.
-- **O gateway abre a conexão** e a mantém aberta (keep alive de 60 s). Como a conexão sai da filial, ela atravessa o NAT do roteador. Por ela o backend também consegue mandar mensagens ao gateway.
-- `client_id`: `gateway-{gateway_id}`.
-- Usuário: o `gateway_id`. Senha: a chave de API gerada no cadastro do gateway ([`POST /gateways`](#post-gateways--admin), US27).
-- **Will (LWT):** tópico `termolog/{gateway_id}/status`, payload `{ "online": false }`, QoS 1, retida. Logo depois de conectar, o gateway publica `{ "online": true }` no mesmo tópico, também retida.
+O gateway manda em todas as requisições a chave de API gerada no cadastro dele ([`POST /gateways`](#post-gateways--admin), US27):
 
-**Falhas de autenticação:**
+```
+Authorization: Bearer <chave_api>
+```
 
-| Situação | Equivalente HTTP | O que o broker faz | O que o gateway faz |
-|---|---|---|---|
-| Chave ausente, inválida ou revogada | 401 | Recusa o CONNECT (CONNACK com erro de credencial) | Não tenta de novo em loop: espera com backoff (ex. 1, 2, 4… até 5 min), mantém a fila e sinaliza o erro (LED ou log) |
-| Publicar ou assinar tópico de outro gateway | 403 | A ACL nega a operação | Erro de firmware: registra no log |
+| Código | Quando | O que o gateway faz |
+|---|---|---|
+| 401 | `{ "detail": "credencial inválida" }`. Chave ausente, inválida ou revogada. | Não reenvia em loop: espera com backoff (ex. 1, 2, 4… até 5 min), mantém a fila e sinaliza o erro (LED ou log). |
+| 403 | `{ "detail": "credencial não pertence a este gateway" }`. A chave é válida, mas o `{id}` da URL é de outro gateway. | Erro de configuração do firmware: registra no log e mantém a fila. |
 
-A ACL do broker só deixa cada gateway publicar e assinar tópicos com o **seu próprio** `gateway_id`. Por isso o backend pega o `gateway_id` do tópico, e não do payload.
+O backend confere a chave e o `{id}` antes de ler o corpo da requisição.
 
-### 1.2 Tópicos
+### POST `/gateways/{id}/leituras` · Gateway
 
-| Tópico | Quem publica | Quem assina | QoS | Retida | Uso |
-|---|---|---|---|---|---|
-| `termolog/{gateway_id}/leituras` | gateway | backend | 1 | não | Lote de leituras ([1.3](#13-envio-de-leituras)) |
-| `termolog/{gateway_id}/leituras/ack` | backend | gateway | 1 | não | Confirmação do lote ([1.4](#14-confirmação-do-lote-ack)) |
-| `termolog/{gateway_id}/config` | backend | gateway | 1 | **sim** | Configuração dos sensores ([1.5](#15-configuração)) |
-| `termolog/{gateway_id}/status` | gateway (e o LWT) | backend | 1 | **sim** | Gateway online ou offline ([1.6](#16-status-do-gateway)) |
+Registra um lote de leituras que o gateway recebeu dos seus nós ([#30](https://github.com/ES2-UFPI/TermoLOG/issues/30)).
 
-O backend assina `termolog/+/leituras` e `termolog/+/status`.
-
-### 1.3 Envio de leituras
-
-O gateway publica em `termolog/{gateway_id}/leituras`:
-
+- **Req:**
 ```json
 {
   "lote_id": "3f0c6d1e-8a2b-4c55-9b7e-2d1f0a9c4e11",
+  "versao_config": 7,
+  "comandos_concluidos": [4],
   "leituras": [
     { "sensor_id": 12, "temperatura": 4.3, "umidade": 61.0, "data_hora": "2026-10-16T14:30:00-03:00" },
     { "sensor_id": 13, "temperatura": 5.1, "umidade": 58.5, "data_hora": "2026-10-16T14:30:02-03:00" }
@@ -81,43 +71,26 @@ O gateway publica em `termolog/{gateway_id}/leituras`:
 | Campo | Tipo | Regra |
 |---|---|---|
 | `lote_id` | string (UUID) | Gerado pelo gateway, um por lote. Um lote reenviado mantém o mesmo `lote_id`. |
-| `leituras` | lista | De 1 a 100 itens. |
+| `versao_config` | inteiro | Versão da configuração que o gateway já aplicou. Depois de ligar, manda `0`. |
+| `comandos_concluidos` | lista de inteiros | IDs dos comandos já entregues aos nós desde o último envio ([1.3](#13-comandos-do-servidor-para-o-nó)). Pode ser vazia. |
+| `leituras` | lista | De 0 a 100 itens. Lista vazia é um **heartbeat** ([1.2](#12-regras-do-envio)). |
 | `sensor_id` | inteiro | Sensor cadastrado e ativo ([#38](https://github.com/ES2-UFPI/TermoLOG/issues/38)). |
 | `temperatura` | número | Entre -40 e 80 (limite físico do DHT22). |
 | `umidade` | número | Entre 0 e 100. |
 | `data_hora` | string (ISO 8601) | Hora da leitura no nó de borda. Não pode estar mais de 5 min no futuro. |
 
-**Regras do envio:**
-
-- O gateway só tira o lote da fila quando recebe o ack com o mesmo `lote_id` ([#33](https://github.com/ES2-UFPI/TermoLOG/issues/33)). Se o ack não chegar em 30 s, ele reenvia o mesmo lote.
-- O backend é **idempotente**. O QoS 1 pode entregar a mesma mensagem duas vezes e o gateway pode reenviar o lote, então um `lote_id` já processado não é gravado de novo: o backend só republica o ack que já tinha dado.
-- A validação é **por item**. Um item inválido não derruba o lote: os itens válidos são gravados e os inválidos voltam no ack.
-
-### 1.4 Confirmação do lote (ack)
-
-O backend publica em `termolog/{gateway_id}/leituras/ack`.
-
-**Lote processado** (todos os itens aceitos ou parte deles):
-
+- **201:**
 ```json
 {
   "lote_id": "3f0c6d1e-8a2b-4c55-9b7e-2d1f0a9c4e11",
   "aceitas": 2,
-  "rejeitadas": []
+  "rejeitadas": [],
+  "config": null,
+  "comandos": [
+    { "id": 5, "sensor_id": 12, "tipo": "apitar", "duracao_s": 10, "expira_em": "2026-10-16T15:30:00-03:00" }
+  ]
 }
 ```
-
-**Lote malformado** (JSON inválido, sem `lote_id` ou com `leituras` vazia):
-
-```json
-{
-  "lote_id": "3f0c6d1e-8a2b-4c55-9b7e-2d1f0a9c4e11",
-  "erro": "payload_invalido",
-  "detalhe": "campo 'leituras' ausente"
-}
-```
-
-Se não der para ler o `lote_id`, ele vem como `null`.
 
 | Campo | Significado |
 |---|---|
@@ -125,42 +98,41 @@ Se não der para ler o `lote_id`, ele vem como `null`.
 | `rejeitadas[].indice` | Posição do item no array `leituras` (começa em 0). |
 | `rejeitadas[].sensor_id` | Sensor do item recusado. |
 | `rejeitadas[].motivo` | `sensor_nao_cadastrado`, `sensor_inativo`, `valor_fora_do_limite` ou `data_hora_invalida`. |
+| `config` | Configuração completa dos sensores do gateway, só quando `versao_config` está desatualizada. Se não, `null` ([1.4](#14-configuração)). |
+| `comandos` | Comandos pendentes para os nós desse gateway. Lista vazia se não houver. |
 
-**O que o gateway faz com o ack:** remove o lote inteiro da fila, inclusive as rejeitadas, porque reenviar não muda o resultado, e registra as rejeitadas no log. No caso de `payload_invalido`, o gateway descarta o lote e registra o erro, porque o problema está no firmware.
+- **422:** lote malformado (JSON inválido, sem `lote_id` ou com mais de 100 leituras). O gateway descarta o lote e registra o erro no log, porque reenviar não resolve: o problema está no firmware.
+- **401 / 403:** ver [1.1](#11-autenticação).
 
-**Exemplo de lote com itens inválidos:**
+### 1.2 Regras do envio
+
+- **Fila:** o gateway só tira o lote da fila quando recebe o 201 ([#33](https://github.com/ES2-UFPI/TermoLOG/issues/33)). Sem resposta (internet fora, timeout de 30 s, erro 5xx), reenvia o mesmo lote com o mesmo `lote_id` quando a conexão voltar.
+- **Idempotência:** um `lote_id` já processado não é gravado de novo. O backend devolve o mesmo resultado da primeira vez. Isso cobre o caso em que o lote chegou, mas a resposta se perdeu no caminho.
+- **Validação por item:** um item inválido não derruba o lote. Os válidos são gravados e os inválidos voltam em `rejeitadas`. O gateway tira o lote inteiro da fila, inclusive as rejeitadas, porque reenviar não muda o resultado, e registra as rejeitadas no log.
+- **Heartbeat:** se a fila ficar vazia por 60 s, o gateway envia um lote com `leituras: []`. É assim que ele recebe configuração e comandos mesmo sem leituras novas, e é por esse contato que o backend sabe que o gateway está online ([`GET /gateways`](#get-gateways--admin)).
+
+### 1.3 Comandos do servidor para o nó
+
+Um comando (por exemplo, apitar o buzzer de um nó) faz dois saltos, e nos dois quem recebe nunca é chamado diretamente:
+
+1. **Backend → gateway:** o comando fica pendente no backend até o próximo envio do gateway e vai no campo `comandos` da resposta. Atraso máximo: o intervalo de envio do gateway (60 s no pior caso, por causa do heartbeat).
+2. **Gateway → nó:** o nó passa a maior parte do tempo em deep sleep, com o rádio desligado. O gateway guarda o comando numa fila por `sensor_id` e só o entrega quando aquele nó acorda e envia a próxima leitura. O nó deixa o rádio ouvindo por cerca de 1 s depois de cada envio, e o gateway responde nessa janela com o ack da leitura e o comando. Atraso máximo: o intervalo de leitura do nó.
+
+Depois de entregar o comando ao nó, o gateway informa o `id` em `comandos_concluidos` no próximo lote. Até isso acontecer, o backend continua mandando o mesmo comando, e o gateway ignora um `id` que já tem na fila. Um comando que passa do `expira_em` sem ser entregue é descartado pelo gateway e pelo backend.
+
+| Tipo | Campos | Efeito no nó |
+|---|---|---|
+| `apitar` | `duracao_s` | Liga o buzzer pelo tempo indicado. |
+
+O alarme por leitura fora da faixa **não** depende de comando: o nó compara cada leitura com a faixa que recebeu na configuração e apita sozinho (US21).
+
+### 1.4 Configuração
+
+Sempre que um administrador muda a faixa ou a frequência de uma sala, ou cadastra ou desativa um sensor, a versão da configuração dos gateways afetados aumenta. Na próxima resposta a esses gateways, o campo `config` vem preenchido:
 
 ```json
 {
-  "lote_id": "9b1e2c3d-0000-4a1b-8c2d-123456789abc",
-  "leituras": [
-    { "sensor_id": 12, "temperatura": 4.3, "umidade": 61.0, "data_hora": "2026-10-16T14:30:00-03:00" },
-    { "sensor_id": 99, "temperatura": 4.0, "umidade": 60.0, "data_hora": "2026-10-16T14:30:00-03:00" },
-    { "sensor_id": 13, "temperatura": 5.1, "umidade": 140.0, "data_hora": "2026-10-16T14:30:00-03:00" }
-  ]
-}
-```
-
-Ack correspondente:
-
-```json
-{
-  "lote_id": "9b1e2c3d-0000-4a1b-8c2d-123456789abc",
-  "aceitas": 1,
-  "rejeitadas": [
-    { "indice": 1, "sensor_id": 99, "motivo": "sensor_nao_cadastrado" },
-    { "indice": 2, "sensor_id": 13, "motivo": "valor_fora_do_limite" }
-  ]
-}
-```
-
-### 1.5 Configuração
-
-O backend publica em `termolog/{gateway_id}/config` sempre que um administrador muda a faixa ou a frequência de uma sala, ou cadastra ou desativa um sensor daquele gateway. A mensagem é **retida**: quando o gateway reinicia e assina o tópico, recebe na hora a última configuração, sem precisar pedir.
-
-```json
-{
-  "versao": 7,
+  "versao": 8,
   "sensores": [
     {
       "sensor_id": 12,
@@ -171,17 +143,44 @@ O backend publica em `termolog/{gateway_id}/config` sempre que um administrador 
 }
 ```
 
-- `versao` só aumenta. O gateway ignora uma configuração com versão igual ou menor que a que já aplicou.
-- O gateway repassa a cada nó de borda, por LoRa, o intervalo de leitura (US03) e a faixa, usada no alarme local (US21).
+- A configuração vem sempre completa, não só o que mudou. O gateway substitui a anterior e passa a mandar `versao_config: 8`.
+- Depois de reiniciar, o gateway manda `versao_config: 0` e recebe a configuração completa no primeiro envio.
+- O gateway repassa a cada nó, por LoRa e na mesma janela de recepção dos comandos, o intervalo de leitura (US03) e a faixa usada no alarme local (US21).
 - Um sensor que sai da lista foi desativado. O gateway deixa de repassar configuração para ele.
 
-### 1.6 Status do gateway
+### 1.5 Exemplo de lote com itens inválidos
 
-`termolog/{gateway_id}/status` traz `{ "online": true }` ou `{ "online": false }`. O `false` é publicado pelo próprio broker quando a conexão cai (LWT). O backend usa esse status para mostrar o gateway offline no painel e para o alerta de queda de energia (US07).
+```json
+{
+  "lote_id": "9b1e2c3d-0000-4a1b-8c2d-123456789abc",
+  "versao_config": 8,
+  "comandos_concluidos": [],
+  "leituras": [
+    { "sensor_id": 12, "temperatura": 4.3, "umidade": 61.0, "data_hora": "2026-10-16T14:30:00-03:00" },
+    { "sensor_id": 99, "temperatura": 4.0, "umidade": 60.0, "data_hora": "2026-10-16T14:30:00-03:00" },
+    { "sensor_id": 13, "temperatura": 5.1, "umidade": 140.0, "data_hora": "2026-10-16T14:30:00-03:00" }
+  ]
+}
+```
+
+Resposta **201**:
+
+```json
+{
+  "lote_id": "9b1e2c3d-0000-4a1b-8c2d-123456789abc",
+  "aceitas": 1,
+  "rejeitadas": [
+    { "indice": 1, "sensor_id": 99, "motivo": "sensor_nao_cadastrado" },
+    { "indice": 2, "sensor_id": 13, "motivo": "valor_fora_do_limite" }
+  ],
+  "config": null,
+  "comandos": []
+}
+```
 
 ---
 
-## 2. Dashboard ↔ backend (REST)
+## 2. Dashboard ↔ backend
 
 ### 2.1 Autenticação e perfis
 
@@ -262,7 +261,7 @@ Cadastra uma sala ([#37](https://github.com/ES2-UFPI/TermoLOG/issues/37)).
 Altera nome, descrição, frequência de leitura ou faixa da sala ([#41](https://github.com/ES2-UFPI/TermoLOG/issues/41), US03). Só os campos enviados mudam.
 - **Req:** qualquer subconjunto de `{ "nome", "descricao", "intervalo_leitura_s", "faixa" }`
 - **200:** a sala atualizada.
-- Se a faixa ou o intervalo mudar, o backend publica uma nova configuração para os gateways da sala ([1.5](#15-configuração)).
+- Se a faixa ou o intervalo mudar, a versão da configuração dos gateways da sala aumenta e eles recebem a nova no próximo envio ([1.4](#14-configuração)).
 
 ### 2.5 Sensores
 
@@ -275,6 +274,12 @@ Cadastra um sensor na sala. O ID é gerado pelo backend e nunca é reaproveitado
 Desativa o sensor. Não existe exclusão: o sensor desativado mantém o ID e o histórico ([#36](https://github.com/ES2-UFPI/TermoLOG/issues/36)). Chamar de novo num sensor já inativo não muda nada.
 - **200:** o sensor com `"ativo": false`.
 
+### POST `/sensores/{id}/comandos` · Admin
+Cria um comando para o nó do sensor, por exemplo apitar o buzzer para localizar o aparelho. O comando segue pelo gateway e chega ao nó no próximo ciclo de leitura dele ([1.3](#13-comandos-do-servidor-para-o-nó)).
+- **Req:** `{ "tipo": "apitar", "duracao_s": 10 }`
+- **202:** `{ "id", "sensor_id", "tipo", "duracao_s", "status": "pendente", "expira_em" }`. O 202 indica que o comando foi aceito, mas ainda não chegou ao nó.
+- **409:** `{ "detail": "sensor inativo" }`
+
 ### GET `/sensores/{id}/leituras` · Logado
 Histórico de leituras de um sensor, em ordem cronológica ([#39](https://github.com/ES2-UFPI/TermoLOG/issues/39)).
 - **Query:** `inicio` e `fim` (ISO 8601, opcionais), `pagina` (padrão 1), `tamanho` (padrão 100, máximo 1000).
@@ -283,11 +288,11 @@ Histórico de leituras de um sensor, em ordem cronológica ([#39](https://github
 ### 2.6 Gateways
 
 ### GET `/gateways` · Admin
-Lista os gateways e se estão conectados ([1.6](#16-status-do-gateway)).
+Lista os gateways. `online` é `true` quando o último envio ou heartbeat ([1.2](#12-regras-do-envio)) foi há menos de 3 minutos.
 - **200:** `[{ "id", "nome", "online", "ultimo_contato" }]`
 
 ### POST `/gateways` · Admin
-Cadastra um gateway e gera a chave de API que ele usa como senha no broker ([1.1](#11-conexão)).
+Cadastra um gateway e gera a chave de API que ele usa para se autenticar ([1.1](#11-autenticação)).
 - **Req:** `{ "nome" }`
 - **201:** `{ "id", "nome", "chave_api" }`. A `chave_api` aparece **só nesta resposta**, porque o backend guarda apenas o hash dela. Ela tem que ser gravada no firmware do gateway.
 
