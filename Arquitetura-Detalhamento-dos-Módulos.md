@@ -12,7 +12,7 @@ Roda em cada ESP32 com DHT22. Lê o sensor no intervalo configurado, compara com
 
 ### 1.2 Nó central
 
-Recebe as leituras dos nós de borda por LoRa/LoRaWAN e envia em lote para a API por HTTPS. As leituras ficam numa fila até a API confirmar o recebimento, então nada se perde se a internet cair. A cada envio ele também pergunta à API se há configuração nova para algum nó (frequência de leitura ou faixa) e repassa por LoRa/LoRaWAN.
+Recebe as leituras dos nós de borda por LoRa/LoRaWAN e envia em lote para a API por HTTPS. As leituras ficam numa fila até a API confirmar o recebimento, então nada se perde se a internet cair. A resposta de cada envio traz a configuração nova dos nós (frequência de leitura ou faixa), quando houver, e ele repassa por LoRa/LoRaWAN ([Contrato de API](Arquitetura-Contrato-de-API)).
 
 **Histórias relacionadas:** US01, US03
 
@@ -22,7 +22,7 @@ Cada módulo é uma pasta com as rotas (`router.py`), as regras de negócio (`se
 
 ### 2.1 Leituras
 
-Recebe os lotes enviados pelo nó central, confere se o sensor existe e grava as leituras com data, hora e sala. Depois de gravar, chama o módulo de alertas para verificar a faixa.
+Recebe os lotes enviados pelo nó central, confere se o sensor existe, está ativo e pertence àquele nó central, e grava as leituras com data, hora e sala. Depois de gravar, chama o módulo de alertas para verificar a faixa.
 
 **Componentes previstos:** `LeituraService`, `Leitura`
 
@@ -72,7 +72,15 @@ Login com usuário e senha e controle de perfis. Só administradores podem alter
 
 **Histórias relacionadas:** US14, US24
 
-## 3. Dashboard web (React + TypeScript)
+### 2.7 Gateways
+
+Cadastro dos nós centrais (gateways). Cada um recebe uma chave de API no cadastro, e o backend guarda só o hash dela. As rotas de envio de leituras conferem essa chave. O último contato de cada gateway mostra se ele está online.
+
+**Componentes previstos:** `GatewayService`, `Gateway`
+
+**Histórias relacionadas:** US01, US07
+
+## 3. Dashboard web (React Native + TypeScript)
 
 Segue a estrutura do [tutorial de React](Tutorial-React-Native-&-TypeScript), com as pastas `pages`, `components`, `hooks` e `services`. Telas previstas:
 
