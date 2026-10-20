@@ -10,10 +10,11 @@ O contrato existe para que firmware, backend e frontend possam ser desenvolvidos
 ## Convenções gerais
 
 - Todo payload é JSON em UTF-8.
-- Datas e horas seguem a ISO 8601 com fuso, por exemplo `2026-10-16T14:30:00-03:00`. O backend grava em UTC. O gateway precisa sincronizar o relógio por NTP antes de enviar leituras.
+- Datas e horas seguem a ISO 8601 com fuso, por exemplo `2026-10-16T14:30:00-03:00`. O backend grava e **responde em UTC** (`2026-10-16T17:30:00Z`); quem exibe converte para o fuso local. O gateway precisa sincronizar o relógio por NTP antes de enviar leituras.
 - Temperatura em °C e umidade em % de umidade relativa, os dois como número decimal.
 - IDs de sala, sensor, gateway, comando, alerta e usuário são inteiros gerados pelo backend.
 - Os erros usam o formato padrão do FastAPI: `{ "detail": "mensagem" }`. Nos erros de validação (422), o `detail` é a lista de campos inválidos.
+- **Sprint I:** as marcações **Logado** e **Admin** ainda não são exigidas pelo backend. O login entra com a [#55](https://github.com/ES2-UFPI/TermoLOG/issues/55) na Sprint II. Campos ligados a histórias fora da sprint, como `intervalo_leitura_s` (US03), podem vir `null` até a história ser feita.
 
 ---
 
@@ -74,10 +75,10 @@ Registra um lote de leituras que o gateway recebeu dos seus nós ([#30](https://
 | `versao_config` | inteiro | Versão da configuração que o gateway já aplicou. Depois de ligar, manda `0`. |
 | `comandos_concluidos` | lista de inteiros | IDs dos comandos já entregues aos nós desde o último envio ([1.3](#13-comandos-do-servidor-para-o-nó)). Pode ser vazia. |
 | `leituras` | lista | De 0 a 100 itens. Lista vazia é um **heartbeat** ([1.2](#12-regras-do-envio)). |
-| `sensor_id` | inteiro | Sensor cadastrado e ativo ([#38](https://github.com/ES2-UFPI/TermoLOG/issues/38)). |
+| `sensor_id` | inteiro | Sensor cadastrado, ativo e vinculado a este gateway ([#38](https://github.com/ES2-UFPI/TermoLOG/issues/38)). Sensor de outro gateway é recusado como `sensor_nao_cadastrado`. |
 | `temperatura` | número | Entre -40 e 80 (limite físico do DHT22). |
 | `umidade` | número | Entre 0 e 100. |
-| `data_hora` | string (ISO 8601) | Hora da leitura no nó de borda. Não pode estar mais de 5 min no futuro. |
+| `data_hora` | string (ISO 8601) | Hora da leitura no nó de borda, com fuso. Sem fuso ou mais de 5 min no futuro, o item é recusado como `data_hora_invalida`. |
 
 - **201:**
 ```json
@@ -97,7 +98,7 @@ Registra um lote de leituras que o gateway recebeu dos seus nós ([#30](https://
 | `aceitas` | Quantas leituras foram gravadas. |
 | `rejeitadas[].indice` | Posição do item no array `leituras` (começa em 0). |
 | `rejeitadas[].sensor_id` | Sensor do item recusado. |
-| `rejeitadas[].motivo` | `sensor_nao_cadastrado`, `sensor_inativo`, `valor_fora_do_limite` ou `data_hora_invalida`. |
+| `rejeitadas[].motivo` | `sensor_nao_cadastrado`, `sensor_inativo`, `valor_fora_do_limite` ou `data_hora_invalida`. Se o item tiver mais de um problema, vale o primeiro nessa ordem. |
 | `config` | Configuração completa dos sensores do gateway, só quando `versao_config` está desatualizada. Se não, `null` ([1.4](#14-configuração)). |
 | `comandos` | Comandos pendentes para os nós desse gateway. Lista vazia se não houver. |
 
@@ -108,6 +109,7 @@ Registra um lote de leituras que o gateway recebeu dos seus nós ([#30](https://
 
 - **Fila:** o gateway só tira o lote da fila quando recebe o 201 ([#33](https://github.com/ES2-UFPI/TermoLOG/issues/33)). Sem resposta (internet fora, timeout de 30 s, erro 5xx), reenvia o mesmo lote com o mesmo `lote_id` quando a conexão voltar.
 - **Idempotência:** um `lote_id` já processado não é gravado de novo. O backend devolve o mesmo resultado da primeira vez. Isso cobre o caso em que o lote chegou, mas a resposta se perdeu no caminho.
+- **Sensor desativado:** vale o estado do sensor quando o lote chega. Leituras que estavam na fila do gateway e chegam depois da desativação são recusadas como `sensor_inativo`, mesmo que tenham sido medidas antes. Guardar a data da desativação para aceitar essas leituras fica para depois.
 - **Validação por item:** um item inválido não derruba o lote. Os válidos são gravados e os inválidos voltam em `rejeitadas`. O gateway tira o lote inteiro da fila, inclusive as rejeitadas, porque reenviar não muda o resultado, e registra as rejeitadas no log.
 - **Heartbeat:** se a fila ficar vazia por 60 s, o gateway envia um lote com `leituras: []`. É assim que ele recebe configuração e comandos mesmo sem leituras novas, e é por esse contato que o backend sabe que o gateway está online ([`GET /gateways`](#get-gateways--admin)).
 
@@ -203,7 +205,9 @@ Resposta **201**:
 { "temperatura_min": 2.0, "temperatura_max": 8.0, "umidade_min": 40.0, "umidade_max": 70.0 }
 ```
 
-O mínimo tem que ser menor que o máximo. Se não for, a resposta é 422.
+- Cada limite é opcional: `null` quer dizer **sem limite daquele lado**. Assim a sala pode ter faixa completa, só máximo (ex.: câmara fria `{ "temperatura_min": null, "temperatura_max": 8.0, ... }`), só mínimo ou só umidade ([PR #67](https://github.com/ES2-UFPI/TermoLOG/pull/67)).
+- Quando os dois limites de uma grandeza estão preenchidos, o mínimo tem que ser menor que o máximo. Se não for, a resposta é 422.
+- Uma leitura está **dentro da faixa** quando a temperatura e a umidade respeitam os limites preenchidos. Valor igual ao limite conta como dentro, e uma sala sem nenhum limite nunca tem leitura fora ([#42](https://github.com/ES2-UFPI/TermoLOG/issues/42)).
 
 ### 2.2 Sessão
 
@@ -232,15 +236,21 @@ Situação atual de todas as salas em uma chamada ([#45](https://github.com/ES2-
     "sala_id": 1,
     "nome": "Câmara fria 1",
     "faixa": { "temperatura_min": 2.0, "temperatura_max": 8.0, "umidade_min": 40.0, "umidade_max": 70.0 },
-    "intervalo_leitura_s": 300,
+    "intervalo_leitura_s": null,
     "status": "fora_da_faixa",
     "leituras": [
-      { "sensor_id": 12, "temperatura": 9.1, "umidade": 61.0, "data_hora": "2026-10-16T14:30:00-03:00" }
+      { "sensor_id": 12, "temperatura": 9.1, "umidade": 61.0, "data_hora": "2026-10-16T17:30:00Z" },
+      { "sensor_id": 13, "temperatura": 5.0, "umidade": 60.5, "data_hora": "2026-10-16T17:30:02Z" }
     ]
   }
 ]
 ```
-`status` pode ser `ok`, `fora_da_faixa` ou `sem_leitura`. `leituras` traz a última leitura de cada sensor ativo da sala. Uma sala sem leitura vem com a lista vazia.
+- `leituras` traz a última leitura (pela `data_hora`) de **cada sensor ativo** da sala, em ordem de `sensor_id`. Sensor ativo que nunca enviou leitura não aparece. Uma sala sem leitura vem com a lista vazia.
+- `status` é calculado sobre essa lista:
+  - `sem_leitura`: a lista está vazia;
+  - `fora_da_faixa`: pelo menos uma leitura da lista está fora da faixa da sala;
+  - `ok`: todas estão dentro da faixa, inclusive quando a sala não tem faixa.
+- `intervalo_leitura_s` vem `null` até a US03.
 
 ### 2.4 Salas
 
@@ -254,7 +264,7 @@ Detalhe de uma sala com os sensores dela.
 
 ### POST `/salas` · Admin
 Cadastra uma sala ([#37](https://github.com/ES2-UFPI/TermoLOG/issues/37)).
-- **Req:** `{ "nome", "descricao"?, "intervalo_leitura_s", "faixa" }`
+- **Req:** `{ "nome", "descricao"?, "intervalo_leitura_s"?, "faixa"? }`. Sem `faixa`, a sala fica sem limites. `intervalo_leitura_s` é opcional até a US03.
 - **201:** a sala criada, no mesmo formato de `GET /salas/{id}`.
 
 ### PATCH `/salas/{id}` · Admin
@@ -275,6 +285,7 @@ Devolve a lista de sensores de uma sala, incluindo os desativados.
 Cadastra um sensor na sala. O ID é gerado pelo backend e nunca é reaproveitado ([#36](https://github.com/ES2-UFPI/TermoLOG/issues/36)).
 - **Req:** `{ "gateway_id" }`
 - **201:** `{ "id", "sala_id", "sala_nome", "gateway_id", "ativo", "data_cadastro" }`
+- **404:** `{ "detail": "sala não encontrada" }` ou `{ "detail": "gateway não encontrado" }`
 
 ### POST `/sensores/{id}/desativar` · Admin
 Desativa o sensor. Não existe exclusão: o sensor desativado mantém o ID e o histórico ([#36](https://github.com/ES2-UFPI/TermoLOG/issues/36)). Chamar de novo num sensor já inativo não muda nada.
@@ -290,6 +301,7 @@ Cria um comando para o nó do sensor, por exemplo apitar o buzzer para localizar
 Histórico de leituras de um sensor, em ordem cronológica ([#39](https://github.com/ES2-UFPI/TermoLOG/issues/39)).
 - **Query:** `inicio` e `fim` (ISO 8601, opcionais), `pagina` (padrão 1), `tamanho` (padrão 100, máximo 1000).
 - **200:** `{ "sensor_id", "sala_nome", "total", "pagina", "itens": [{ "temperatura", "umidade", "data_hora" }] }`
+- **422:** `{ "detail": "inicio não pode ser depois de fim" }`
 
 ### 2.6 Gateways
 
