@@ -265,6 +265,12 @@ Altera nome, descrição, frequência de leitura ou faixa da sala ([#41](https:/
 
 ### 2.5 Sensores
 
+### GET `/salas/{id}/sensores` · Admin
+Devolve a lista de sensores de uma sala, incluindo os desativados.
+- **Path:** `id` (int) — ID da sala
+- **200:** `[ { "id", "ativo", "data_cadastro", "sala_id", "sala_nome" } ]` (lista vazia se a sala não tem sensores)
+- **404:** `{ "detail": "sala não encontrada" }`
+
 ### POST `/salas/{id}/sensores` · Admin
 Cadastra um sensor na sala. O ID é gerado pelo backend e nunca é reaproveitado ([#36](https://github.com/ES2-UFPI/TermoLOG/issues/36)).
 - **Req:** `{ "gateway_id" }`
