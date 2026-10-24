@@ -27,7 +27,6 @@ O sistema tem três camadas: **nós de borda** (percepção e decisão local), *
 
 Cada nó ESP32 envia suas leituras agregadas ao nó central dedicado via LoRa. Vantagens para este trecho da arquitetura:
 
-- Nativo no ESP32, sem hardware de rádio adicional
 - Baixo consumo de energia, adequado a nós alimentados por bateria
 - Alcance suficiente para cobrir os ambientes monitorados dentro de um mesmo local
 
