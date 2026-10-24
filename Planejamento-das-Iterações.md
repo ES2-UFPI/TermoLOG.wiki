@@ -84,11 +84,13 @@ As histórias foram aceitas pelo PO conforme a DoD, depois de testadas em 24/10 
 
 ### Ordem da demonstração (27/10)
 
-1. **Painel ([#9](https://github.com/ES2-UFPI/TermoLOG/issues/9))**: as salas em tempo real, a sala fora da faixa em destaque e a atualização sozinha.
-2. **Faixa e alerta ([#11](https://github.com/ES2-UFPI/TermoLOG/issues/11))**: mudar a faixa de uma sala, enviar uma leitura fora dela pelo simulador e ver o destaque e o alerta.
-3. **Coleta ([#1](https://github.com/ES2-UFPI/TermoLOG/issues/1))**: o simulador enviando lotes, o DHT22 lido pela placa e a chave de API errada sendo recusada.
-4. **Sensor ([#4](https://github.com/ES2-UFPI/TermoLOG/issues/4))**: o cadastro, a recusa de sensor desconhecido e o histórico pelo ID.
-5. **Imutabilidade ([#25](https://github.com/ES2-UFPI/TermoLOG/issues/25))**: a tentativa de alterar uma leitura no banco sendo recusada.
+Do item mais importante ao menos importante, na ordem de prioridade do Product Backlog ([priorização Must Have](https://github.com/ES2-UFPI/TermoLOG/blob/main/docs/priorizacao-must-have.md)). O painel fica aberto a apresentação toda, e cada passo aparece nele.
+
+1. **Coleta ([#1](https://github.com/ES2-UFPI/TermoLOG/issues/1))**: o simulador enviando lotes para a API, o DHT22 lido pela placa e a chave de API errada sendo recusada.
+2. **Sensor ([#4](https://github.com/ES2-UFPI/TermoLOG/issues/4))**: o cadastro de sala e sensor, a recusa de sensor desconhecido e o histórico pelo ID.
+3. **Faixa e alerta ([#11](https://github.com/ES2-UFPI/TermoLOG/issues/11))**: mudar a faixa de uma sala, enviar uma leitura fora dela e ver o alerta pendente aberto.
+4. **Imutabilidade ([#25](https://github.com/ES2-UFPI/TermoLOG/issues/25))**: a tentativa de alterar uma leitura no banco sendo recusada.
+5. **Painel ([#9](https://github.com/ES2-UFPI/TermoLOG/issues/9))**: todas as salas em tempo real, a sala fora da faixa em destaque e a atualização sozinha a cada 30 s.
 
 ### Burndown
 
