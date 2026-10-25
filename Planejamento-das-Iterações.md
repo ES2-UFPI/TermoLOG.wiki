@@ -132,6 +132,7 @@ A preencher em 27/10 com o feedback do Product Owner (professor) e o que ele mud
 
 - Parte dos commits não citou a issue na mensagem, e alguns PRs não usaram `Closes #N`.
 - Alguns critérios de aceite dependiam de outras histórias ("nos relatórios") e foram ajustados no fechamento.
+- Issue #30 precisou ser inchada e estendida, para cobrir a criação da tabela Gateway que havia sido mapeada, mas não executada anteriormente
 
 ### Ações para a Sprint II
 
