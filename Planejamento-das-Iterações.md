@@ -132,7 +132,6 @@ A preencher em 27/10 com o feedback do Product Owner (professor) e o que ele mud
 
 - Parte dos commits não citou a issue na mensagem, e alguns PRs não usaram `Closes #N`.
 - Alguns critérios de aceite dependiam de outras histórias ("nos relatórios") e foram ajustados no fechamento.
-- A escolha do nó central (Raspberry Pi ou ESP32) ficou em aberto e trava a [#32](https://github.com/ES2-UFPI/TermoLOG/issues/32) e a [#33](https://github.com/ES2-UFPI/TermoLOG/issues/33).
 
 ### Ações para a Sprint II
 
