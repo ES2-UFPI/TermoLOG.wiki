@@ -132,12 +132,23 @@ O real ficou abaixo do ideal a partir do 2º dia. De 18 a 20/10 ficou parado em 
 - Parte dos commits não citou a issue na mensagem, e alguns PRs não usaram `Closes #N`.
 - Alguns critérios de aceite dependiam de outras histórias ("nos relatórios") e foram ajustados no fechamento.
 - Issue #30 precisou ser inchada e estendida, para cobrir a criação da tabela Gateway que havia sido mapeada, mas não executada anteriormente
+- Parte do backlog foi pensada do lado técnico: o ID único do sensor (US04) não agrega valor ao cliente num primeiro momento, como apontado na Sprint Review.
+- A integração ficou para o fim: o burndown ficou parado em 31 de 18 a 20/10, e 7 atividades fecharam só em 22/10.
+- Problemas de ambiente apareceram tarde: o CORS entre o painel e a API e o simulador que não subia no Windows.
+- O código só foi comparado com o contrato da API no fechamento, e apareceram 6 desvios ([#87](https://github.com/ES2-UFPI/TermoLOG/issues/87) a [#92](https://github.com/ES2-UFPI/TermoLOG/issues/92)).
+- A primeira estimativa (71 pontos) passou da capacidade, e o planejamento teve que ser refeito.
+- A escolha do nó central (Raspberry Pi ou ESP32) ficou em aberto e trava a [#32](https://github.com/ES2-UFPI/TermoLOG/issues/32) e a [#33](https://github.com/ES2-UFPI/TermoLOG/issues/33).
 
 ### Ações para a Sprint II
 
 - O CI passa a falhar quando um commit do PR não tem `#N` ([#83](https://github.com/ES2-UFPI/TermoLOG/issues/83)), e a regra entrou na Definition of Done.
 - Escrever os critérios de aceite só com o que a própria história entrega.
 - Decidir o nó central na 1ª reunião da Sprint II.
+- Priorizar as histórias pelo valor visível ao cliente; habilitador técnico entra como tarefa de uma história.
+- Integrar painel e API a cada história, sem acumular para o fim da sprint.
+- Rodar o sistema integrado, também no Windows, desde o primeiro PR de cada história.
+- Conferir o contrato da API na revisão de cada PR, como item da Definition of Done.
+- Usar a velocidade da Sprint I (55 pontos) como teto no planejamento.
 
 ## Avaliação de Desempenho
 
