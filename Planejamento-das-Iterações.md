@@ -12,6 +12,7 @@
 | 14/10/2026 | 1.2 | Datas da disciplina, estimativa por atividade e pontos das histórias como soma das atividades | Victor Kauan |
 | 14/10/2026 | 1.3 | Autenticação incluída na previsão da Sprint II | Victor Kauan |
 | 24/10/2026 | 1.4 | Fechamento da Sprint I: release v0.1.0, review, burndown, retrospectiva e avaliação de desempenho | Victor Kauan |
+| 27/10/2026 | 1.5 | Sprint Review: feedback do professor, o que foi planejado e o que foi implementado | Victor Kauan |
 
 ## Estimativas
 
@@ -69,9 +70,13 @@ O envio das leituras por LoRa ([#32](https://github.com/ES2-UFPI/TermoLOG/issues
   <img src="https://raw.githubusercontent.com/wiki/ES2-UFPI/TermoLOG/images/painel-escuro.png" width="800" alt="Painel do TermoLOG com a câmara fria de vacinas fora da faixa em destaque">
 </p>
 
-### Planejado x entregue
+### O que foi planejado?
 
-| História | Planejado | Entregue | Situação |
+A meta da sprint e as 6 linhas da tabela [Planejamento da Sprint I](#planejamento-da-sprint-i), somando 55 pontos. O envio pela placa via LoRa ([#32](https://github.com/ES2-UFPI/TermoLOG/issues/32) e [#33](https://github.com/ES2-UFPI/TermoLOG/issues/33)) ficou de fora desde o início.
+
+### O que foi implementado?
+
+| História | Planejado | Implementado | Situação |
 |---|---|---|:---:|
 | Tarefas de base | Stack, estrutura do repositório, CI e Definition of Done | Stack no README, padrão de branches `nome#issue`, CI com lint, build e testes em todo PR, pedido automático de revisão e a [Definition of Done](https://github.com/ES2-UFPI/TermoLOG/blob/main/docs/definition-of-done.md) | ✅ |
 | US01 [#1](https://github.com/ES2-UFPI/TermoLOG/issues/1) | Ambiente, contrato, tabela e ingestão de leituras, leitura do DHT22 e simulador | Docker Compose com API e PostgreSQL, `POST /gateways/{id}/leituras` com chave de API por gateway, firmware do ESP32 lendo o DHT22 com intervalo configurável e deep sleep, simulador de gateways com seed | ✅ atividades da sprint, história aberta |
@@ -82,15 +87,7 @@ O envio das leituras por LoRa ([#32](https://github.com/ES2-UFPI/TermoLOG/issues
 
 As histórias foram aceitas pelo PO conforme a DoD, depois de testadas em 24/10 no sistema integrado (API, banco, simulador e painel). A evidência de cada critério está no comentário de aceite da issue.
 
-### Ordem da demonstração (27/10)
-
-Do item mais importante ao menos importante, na ordem de prioridade do Product Backlog ([priorização Must Have](https://github.com/ES2-UFPI/TermoLOG/blob/main/docs/priorizacao-must-have.md)). O painel fica aberto a apresentação toda, e cada passo aparece nele.
-
-1. **Coleta ([#1](https://github.com/ES2-UFPI/TermoLOG/issues/1))**: o simulador enviando lotes para a API, o DHT22 lido pela placa e a chave de API errada sendo recusada.
-2. **Sensor ([#4](https://github.com/ES2-UFPI/TermoLOG/issues/4))**: o cadastro de sala e sensor, a recusa de sensor desconhecido e o histórico pelo ID.
-3. **Faixa e alerta ([#11](https://github.com/ES2-UFPI/TermoLOG/issues/11))**: mudar a faixa de uma sala, enviar uma leitura fora dela e ver o alerta pendente aberto.
-4. **Imutabilidade ([#25](https://github.com/ES2-UFPI/TermoLOG/issues/25))**: a tentativa de alterar uma leitura no banco sendo recusada.
-5. **Painel ([#9](https://github.com/ES2-UFPI/TermoLOG/issues/9))**: todas as salas em tempo real, a sala fora da faixa em destaque e a atualização sozinha a cada 30 s.
+A demonstração em 27/10 seguiu a ordem de prioridade do backlog: US01, US04, US11, US25 e US09.
 
 ### Burndown
 
@@ -105,7 +102,7 @@ xychart-beta
     line [55, 46, 40, 31, 31, 31, 25, 22, 8, 4, 0, 0, 0]
 ```
 
-No gráfico, a linha azul é a ideal e a verde é a real.
+No gráfico, a linha reta é a ideal e a que desce em degraus é a real.
 
 | Dia | 15/10 | 16/10 | 17/10 | 18/10 | 19/10 | 20/10 | 21/10 | 22/10 | 23/10 | 24/10 | 25/10 | 26/10 | 27/10 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -116,7 +113,8 @@ O real ficou abaixo do ideal a partir do 2º dia. De 18 a 20/10 ficou parado em 
 
 ### Feedback da Sprint Review
 
-A preencher em 27/10 com o feedback do Product Owner (professor) e o que ele muda no Product Backlog.
+- O ID único do sensor (US04) não agrega tanto valor para o cliente num primeiro momento.
+- Registrar na retrospectiva os problemas que o time teve na sprint.
 
 ### Adaptação do Product Backlog
 
@@ -125,6 +123,7 @@ A preencher em 27/10 com o feedback do Product Owner (professor) e o que ele mud
 | Os critérios "nos relatórios" da US04 e da US11 e a exportação da US25 passaram para a US10 [#10](https://github.com/ES2-UFPI/TermoLOG/issues/10) | O relatório ainda não existe; cada parte ficou na história que o entrega |
 | "Cada alerta mostra o ID do sensor e o nome da sala" entrou na US12 [#12](https://github.com/ES2-UFPI/TermoLOG/issues/12) | O alerta já é gravado com o sensor, mas a lista de alertas na tela é da US12 |
 | A US01 continua aberta, com a [#32](https://github.com/ES2-UFPI/TermoLOG/issues/32) e a [#33](https://github.com/ES2-UFPI/TermoLOG/issues/33) na Sprint II | O envio da placa até a API depende do nó central, que ainda não foi definido |
+| Entraram na Sprint II as correções da revisão do contrato ([#87](https://github.com/ES2-UFPI/TermoLOG/issues/87) a [#92](https://github.com/ES2-UFPI/TermoLOG/issues/92)) e os cadastros e o histórico pelo painel ([#93](https://github.com/ES2-UFPI/TermoLOG/issues/93) a [#96](https://github.com/ES2-UFPI/TermoLOG/issues/96)) | Desvios do código em relação ao contrato e funções que hoje só existem na API |
 
 ## Retrospectiva da Sprint
 
