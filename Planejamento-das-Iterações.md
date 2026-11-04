@@ -13,10 +13,11 @@
 | 14/10/2026 | 1.3 | Autenticação incluída na previsão da Sprint II | Victor Kauan |
 | 24/10/2026 | 1.4 | Fechamento da Sprint I: release v0.1.0, review, burndown, retrospectiva e avaliação de desempenho | Victor Kauan |
 | 27/10/2026 | 1.5 | Sprint Review: feedback do professor, o que foi planejado e o que foi implementado | Victor Kauan |
+| 04/11/2026 | 2.0 | Planejamento da Sprint II | Davi Sousa |
 
 ## Estimativas
 
-As atividades foram estimadas em story points na escala de Fibonacci (1, 2, 3, 5, 8, 13), considerando **complexidade**, **incerteza** e **esforço**. A atividade de referência, com 1 ponto, é a [#38](https://github.com/ES2-UFPI/TermoLOG/issues/38). Os pontos de cada história são a soma das suas atividades, e o valor de cada atividade aparece entre parênteses ao lado da issue. O responsável por cada atividade está atribuído na própria issue.
+As atividades foram estimadas em story points na escala de Fibonacci (1, 2, 3, 5, 8, 13), considerando **complexidade**, **incerteza** e **esforço**. A atividade de referência, com 1 ponto, é a [#38](https://github.com/ES2-UFPI/TermoLOG/issues/38). Os pontos de cada história são a soma das suas atividades, e o valor de cada atividade aparece entre parênteses ao lado da issue. Na Sprint I, o responsável por cada atividade foi atribuído na própria issue. Na Sprint II, as issues não têm responsável definido no planejamento: cada integrante pega a próxima atividade livre do Sprint Backlog, na ordem de execução.
 
 # Sprint - 1a Iteração
 
@@ -164,15 +165,57 @@ O time tem 4 pontos, um por integrante. Todos concluíram as atividades atribuí
 
 # Sprint - 2a Iteração
 
-**Período previsto:** 05/11/2026 a 17/11/2026. O planejamento detalhado, com as issues e as estimativas, será feito no Sprint Planning II. Previsão, na ordem de execução:
+## Informações da Sprint
 
-| Ordem | Item | Observação |
-|:---:|---|---|
-| 1 | Login e autenticação no painel [#55](https://github.com/ES2-UFPI/TermoLOG/issues/55) | Login no painel com e-mail e senha, proteção das rotas e chave de API para o nó central enviar leituras. Vem primeiro porque a US12, a US26 e a US10 precisam identificar o usuário |
-| 2 | Restante da US01 [#1](https://github.com/ES2-UFPI/TermoLOG/issues/1) | Envio por LoRa ([#32](https://github.com/ES2-UFPI/TermoLOG/issues/32)) e do nó central para a API ([#33](https://github.com/ES2-UFPI/TermoLOG/issues/33)) |
-| 3 | Notificação de desvios [#17](https://github.com/ES2-UFPI/TermoLOG/issues/17) | Começar por um canal |
-| 4 | Relatório para a vigilância sanitária [#10](https://github.com/ES2-UFPI/TermoLOG/issues/10) | Inclui o responsável técnico identificado pelo login |
-| 5 | Reconhecimento de alertas [#12](https://github.com/ES2-UFPI/TermoLOG/issues/12) | Registra qual usuário reconheceu o alerta |
-| 6 | Ações corretivas após alertas [#26](https://github.com/ES2-UFPI/TermoLOG/issues/26) | Se houver capacidade; pode ser feita junto com a US12 |
+| Descrição | Valor |
+|---|---|
+| Data de início | 05/11/2026 |
+| Data de término | 17/11/2026 |
+| Duração (prevista) | 13 dias |
+| Líder da Sprint | [Davi Sousa](https://github.com/SoaresDavidson) |
+| Total de pontos planejados | 53 |
 
-Os perfis de acesso (administrador e visualizador, [#24](https://github.com/ES2-UFPI/TermoLOG/issues/24)) ficam para depois do login, se houver capacidade.
+**Meta:** entrar no painel com login, receber as leituras da placa real via LoRa, fazer os cadastros de gateways, salas e sensores pelo próprio painel e reconhecer e encerrar alertas, registrando quem agiu e qual ação foi tomada.
+
+## Papéis
+
+| Papel | Nome |
+|---|---|
+| Product Owner | [Victor Kauan](https://github.com/victor-kauan-coder) |
+| Scrum Master / Líder da Sprint | [Davi Sousa](https://github.com/SoaresDavidson) |
+| Desenvolvedor/Revisor | [Davi Sousa](https://github.com/SoaresDavidson) |
+| Desenvolvedor/Revisor | [João Pedro](https://github.com/AthomicalGD) |
+| Desenvolvedor/Revisor | [Luanderson Carvalho](https://github.com/luan-crvlh) |
+| Desenvolvedor/Revisor | [Victor Kauan](https://github.com/victor-kauan-coder) |
+
+### Planejamento da Sprint II
+
+A capacidade usada como teto é a velocidade da Sprint I (55 pontos). As linhas estão na ordem de execução.
+
+| História de Usuário | Atividades planejadas na Sprint | Issue(s) | Pontos | Finalizada? |
+|---|---|---|---:|:---:|
+| Login e autenticação no painel [#55](https://github.com/ES2-UFPI/TermoLOG/issues/55) | Criar usuários, login, logout e sessão com expiração; exigir login nas rotas do painel; criar a tela de login. | [#110](https://github.com/ES2-UFPI/TermoLOG/issues/110) (5), [#111](https://github.com/ES2-UFPI/TermoLOG/issues/111) (3), [#112](https://github.com/ES2-UFPI/TermoLOG/issues/112) (3) | 11 | |
+| Coleta automática de temperatura e umidade por sala [#1](https://github.com/ES2-UFPI/TermoLOG/issues/1) | Enviar as leituras do nó de borda ao nó central via LoRa; encaminhar do nó central para a API; recusar só o item com `data_hora` inválida; conferir a chave do gateway antes de ler o lote; cadastrar gateway pelo painel. | [#32](https://github.com/ES2-UFPI/TermoLOG/issues/32) (8), [#33](https://github.com/ES2-UFPI/TermoLOG/issues/33) (5), [#89](https://github.com/ES2-UFPI/TermoLOG/issues/89) (1), [#90](https://github.com/ES2-UFPI/TermoLOG/issues/90) (2), [#93](https://github.com/ES2-UFPI/TermoLOG/issues/93) (2) | 18 | |
+| Reconhecimento de alertas com trilha de auditoria [#12](https://github.com/ES2-UFPI/TermoLOG/issues/12) | Alinhar o modelo de alertas ao contrato; criar `GET /alertas`; reconhecer o alerta com o usuário da sessão; registrar a ação e encerrar o alerta; criar a tela de alertas. | [#92](https://github.com/ES2-UFPI/TermoLOG/issues/92) (5), [#100](https://github.com/ES2-UFPI/TermoLOG/issues/100) (2), [#101](https://github.com/ES2-UFPI/TermoLOG/issues/101) (2), [#102](https://github.com/ES2-UFPI/TermoLOG/issues/102) (2), [#103](https://github.com/ES2-UFPI/TermoLOG/issues/103) (3) | 14 | |
+| Faixas mínima e máxima de temperatura e umidade por sala [#11](https://github.com/ES2-UFPI/TermoLOG/issues/11) ² | Cadastrar sala e editar a faixa pelo painel. | [#94](https://github.com/ES2-UFPI/TermoLOG/issues/94) (3) | 3 | |
+| Identificador único de sensor por sala [#4](https://github.com/ES2-UFPI/TermoLOG/issues/4) ² | Corrigir o histórico com fusos diferentes; devolver `intervalo_leitura_s` nas rotas de salas; cadastrar e desativar sensores pelo painel; ver o histórico do sensor no painel. | [#87](https://github.com/ES2-UFPI/TermoLOG/issues/87) (1), [#91](https://github.com/ES2-UFPI/TermoLOG/issues/91) (1), [#95](https://github.com/ES2-UFPI/TermoLOG/issues/95) (2), [#96](https://github.com/ES2-UFPI/TermoLOG/issues/96) (2) | 6 | |
+| Registros históricos somente leitura [#25](https://github.com/ES2-UFPI/TermoLOG/issues/25) ² | Impedir que alerta encerrado mude de situação no banco. | [#88](https://github.com/ES2-UFPI/TermoLOG/issues/88) (1) | 1 | |
+
+² História aceita na Sprint I. As atividades são correções da revisão do contrato ([#87](https://github.com/ES2-UFPI/TermoLOG/issues/87) a [#92](https://github.com/ES2-UFPI/TermoLOG/issues/92)) e telas para fazer pelo painel o que hoje só existe na API ([#93](https://github.com/ES2-UFPI/TermoLOG/issues/93) a [#96](https://github.com/ES2-UFPI/TermoLOG/issues/96)).
+
+### Ordem e dependências
+
+- O login ([#55](https://github.com/ES2-UFPI/TermoLOG/issues/55)) vem primeiro: a US12 precisa do usuário da sessão para registrar quem reconheceu o alerta.
+- A [#92](https://github.com/ES2-UFPI/TermoLOG/issues/92) vem antes das demais atividades da US12, porque a lista de alertas segue os nomes que ela define.
+- O nó central é decidido na 1ª reunião da sprint, como combinado na retrospectiva. A [#32](https://github.com/ES2-UFPI/TermoLOG/issues/32) e a [#33](https://github.com/ES2-UFPI/TermoLOG/issues/33) são as de maior risco e correm em paralelo ao resto, com o simulador ([#34](https://github.com/ES2-UFPI/TermoLOG/issues/34)) cobrindo os testes enquanto a placa não envia.
+- As correções do contrato ([#87](https://github.com/ES2-UFPI/TermoLOG/issues/87) a [#91](https://github.com/ES2-UFPI/TermoLOG/issues/91)) são pequenas e podem ser feitas por quem estiver livre a qualquer momento.
+
+### Mudanças em relação à previsão
+
+| Item previsto | Decisão | Motivo |
+|---|---|---|
+| Notificação de desvios [#17](https://github.com/ES2-UFPI/TermoLOG/issues/17) | Sprint III | Mesmo com um só canal (e-mail), são 13 pontos ([#113](https://github.com/ES2-UFPI/TermoLOG/issues/113), [#114](https://github.com/ES2-UFPI/TermoLOG/issues/114), [#115](https://github.com/ES2-UFPI/TermoLOG/issues/115), [#118](https://github.com/ES2-UFPI/TermoLOG/issues/118)), e o total passaria de 55 |
+| Relatório para a vigilância sanitária [#10](https://github.com/ES2-UFPI/TermoLOG/issues/10) | Sprint III | 13 pontos, acima do que sobra da capacidade |
+| Reconhecimento de alertas [#12](https://github.com/ES2-UFPI/TermoLOG/issues/12) | Antecipado | Cabe na capacidade e entrega valor direto ao cliente, que hoje vê os alertas abertos mas não consegue tratá-los |
+| Ações corretivas após alertas [#26](https://github.com/ES2-UFPI/TermoLOG/issues/26) | Sprint III | Depende da US12 e não cabe na capacidade |
+| Perfis de acesso [#24](https://github.com/ES2-UFPI/TermoLOG/issues/24) | Sprint III | Depende do login e não cabe na capacidade |
