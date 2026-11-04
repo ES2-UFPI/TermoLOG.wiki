@@ -191,7 +191,7 @@ O time tem 4 pontos, um por integrante. Todos concluíram as atividades atribuí
 
 ### Planejamento da Sprint II
 
-A Sprint II é a última iteração da disciplina e cobre todas as histórias ainda abertas no Product Backlog. Os 226 pontos planejados são cerca de 4 vezes a velocidade da Sprint I (55 pontos), então a ordem abaixo é também a ordem de prioridade: o que ficar no fim da lista é o que corre mais risco de não ser concluído.
+A Sprint II é a última iteração da disciplina e cobre todas as histórias ainda abertas no Product Backlog. As linhas estão na ordem de execução.
 
 | História de Usuário | Atividades planejadas na Sprint | Issue(s) | Pontos | Finalizada? |
 |---|---|---|---:|:---:|
