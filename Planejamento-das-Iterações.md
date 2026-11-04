@@ -14,6 +14,7 @@
 | 24/10/2026 | 1.4 | Fechamento da Sprint I: release v0.1.0, review, burndown, retrospectiva e avaliação de desempenho | Victor Kauan |
 | 27/10/2026 | 1.5 | Sprint Review: feedback do professor, o que foi planejado e o que foi implementado | Victor Kauan |
 | 04/11/2026 | 2.0 | Planejamento da Sprint II | Davi Sousa |
+| 04/11/2026 | 2.1 | Sprint II passa a cobrir todo o Product Backlog restante | Davi Sousa |
 
 ## Estimativas
 
@@ -173,9 +174,9 @@ O time tem 4 pontos, um por integrante. Todos concluíram as atividades atribuí
 | Data de término | 17/11/2026 |
 | Duração (prevista) | 13 dias |
 | Líder da Sprint | [Davi Sousa](https://github.com/SoaresDavidson) |
-| Total de pontos planejados | 53 |
+| Total de pontos planejados | 226 |
 
-**Meta:** entrar no painel com login, receber as leituras da placa real via LoRa, fazer os cadastros de gateways, salas e sensores pelo próprio painel e reconhecer e encerrar alertas, registrando quem agiu e qual ação foi tomada.
+**Meta:** concluir todo o Product Backlog restante: login e perfis de acesso, coleta pela placa real via LoRa, tratamento e notificação de alertas, relatórios para a vigilância sanitária, gráficos e indicadores no painel e as integrações com o hardware local (alarme, climatização e nobreak).
 
 ## Papéis
 
@@ -190,7 +191,7 @@ O time tem 4 pontos, um por integrante. Todos concluíram as atividades atribuí
 
 ### Planejamento da Sprint II
 
-A capacidade usada como teto é a velocidade da Sprint I (55 pontos). As linhas estão na ordem de execução.
+A Sprint II é a última iteração da disciplina e cobre todas as histórias ainda abertas no Product Backlog. Os 226 pontos planejados são cerca de 4 vezes a velocidade da Sprint I (55 pontos), então a ordem abaixo é também a ordem de prioridade: o que ficar no fim da lista é o que corre mais risco de não ser concluído.
 
 | História de Usuário | Atividades planejadas na Sprint | Issue(s) | Pontos | Finalizada? |
 |---|---|---|---:|:---:|
@@ -200,22 +201,31 @@ A capacidade usada como teto é a velocidade da Sprint I (55 pontos). As linhas 
 | Faixas mínima e máxima de temperatura e umidade por sala [#11](https://github.com/ES2-UFPI/TermoLOG/issues/11) ² | Cadastrar sala e editar a faixa pelo painel. | [#94](https://github.com/ES2-UFPI/TermoLOG/issues/94) (3) | 3 | |
 | Identificador único de sensor por sala [#4](https://github.com/ES2-UFPI/TermoLOG/issues/4) ² | Corrigir o histórico com fusos diferentes; devolver `intervalo_leitura_s` nas rotas de salas; cadastrar e desativar sensores pelo painel; ver o histórico do sensor no painel. | [#87](https://github.com/ES2-UFPI/TermoLOG/issues/87) (1), [#91](https://github.com/ES2-UFPI/TermoLOG/issues/91) (1), [#95](https://github.com/ES2-UFPI/TermoLOG/issues/95) (2), [#96](https://github.com/ES2-UFPI/TermoLOG/issues/96) (2) | 6 | |
 | Registros históricos somente leitura [#25](https://github.com/ES2-UFPI/TermoLOG/issues/25) ² | Impedir que alerta encerrado mude de situação no banco. | [#88](https://github.com/ES2-UFPI/TermoLOG/issues/88) (1) | 1 | |
+| Perfis de acesso: administrador e visualizador [#24](https://github.com/ES2-UFPI/TermoLOG/issues/24) | Adicionar perfil ao usuário e exigir administrador nas rotas Admin; registrar acessos negados; esconder do visualizador as ações de administrador. | [#97](https://github.com/ES2-UFPI/TermoLOG/issues/97) (3), [#98](https://github.com/ES2-UFPI/TermoLOG/issues/98) (2), [#99](https://github.com/ES2-UFPI/TermoLOG/issues/99) (2) | 7 | |
+| Notificação de desvios por e-mail, push ou Telegram [#17](https://github.com/ES2-UFPI/TermoLOG/issues/17) | Mover a abertura de alertas para o `AlertaService` com observadores; guardar os canais de cada usuário; enviar por e-mail, Telegram e push no navegador; criar a tela de canais no perfil. | [#113](https://github.com/ES2-UFPI/TermoLOG/issues/113) (3), [#114](https://github.com/ES2-UFPI/TermoLOG/issues/114) (3), [#115](https://github.com/ES2-UFPI/TermoLOG/issues/115) (5), [#116](https://github.com/ES2-UFPI/TermoLOG/issues/116) (3), [#117](https://github.com/ES2-UFPI/TermoLOG/issues/117) (5), [#118](https://github.com/ES2-UFPI/TermoLOG/issues/118) (2) | 21 | |
+| Relatório de leituras para a vigilância sanitária (PDF, Excel ou CSV) [#10](https://github.com/ES2-UFPI/TermoLOG/issues/10) | Criar `GET /relatorios/leituras` com exportação em CSV; gerar em PDF e Excel; criar a tela de relatórios. | [#106](https://github.com/ES2-UFPI/TermoLOG/issues/106) (5), [#107](https://github.com/ES2-UFPI/TermoLOG/issues/107) (3), [#108](https://github.com/ES2-UFPI/TermoLOG/issues/108) (2), [#109](https://github.com/ES2-UFPI/TermoLOG/issues/109) (3) | 13 | |
+| Relatório de ações corretivas após alertas [#26](https://github.com/ES2-UFPI/TermoLOG/issues/26) | Gerar o relatório de alertas e ações corretivas; mostrar no histórico da sala; incluir a opção na tela de relatórios. | [#119](https://github.com/ES2-UFPI/TermoLOG/issues/119) (3), [#120](https://github.com/ES2-UFPI/TermoLOG/issues/120) (2), [#121](https://github.com/ES2-UFPI/TermoLOG/issues/121) (1) | 6 | |
+| Gráfico histórico de temperatura e umidade por sala [#16](https://github.com/ES2-UFPI/TermoLOG/issues/16) | Criar a rota de série histórica agregada; criar o gráfico com a faixa ideal da sala. | [#104](https://github.com/ES2-UFPI/TermoLOG/issues/104) (3), [#105](https://github.com/ES2-UFPI/TermoLOG/issues/105) (5) | 8 | |
+| Frequência de leitura configurável por sala [#3](https://github.com/ES2-UFPI/TermoLOG/issues/3) | Gravar e validar a frequência; versionar a configuração e enviar `config` na resposta do lote; repassar a frequência ao nó de borda; editar no painel. | [#122](https://github.com/ES2-UFPI/TermoLOG/issues/122) (1), [#123](https://github.com/ES2-UFPI/TermoLOG/issues/123) (5), [#124](https://github.com/ES2-UFPI/TermoLOG/issues/124) (5), [#125](https://github.com/ES2-UFPI/TermoLOG/issues/125) (1) | 12 | |
+| Sensores redundantes em salas críticas [#5](https://github.com/ES2-UFPI/TermoLOG/issues/5) | Abrir alerta `sem_leitura` para sensor parado; manter o status da sala pelo sensor redundante; indicar no painel o sensor que parou. | [#126](https://github.com/ES2-UFPI/TermoLOG/issues/126) (5), [#127](https://github.com/ES2-UFPI/TermoLOG/issues/127) (3), [#128](https://github.com/ES2-UFPI/TermoLOG/issues/128) (2) | 10 | |
+| Detecção e alerta de queda de energia [#7](https://github.com/ES2-UFPI/TermoLOG/issues/7) | Definir no contrato como o gateway informa a queda; informar reinício por falta de energia; registrar e alertar a queda; marcar o período no gráfico. | [#132](https://github.com/ES2-UFPI/TermoLOG/issues/132) (1), [#133](https://github.com/ES2-UFPI/TermoLOG/issues/133) (3), [#134](https://github.com/ES2-UFPI/TermoLOG/issues/134) (3), [#135](https://github.com/ES2-UFPI/TermoLOG/issues/135) (2) | 9 | |
+| Aviso de vencimento da calibração dos sensores [#18](https://github.com/ES2-UFPI/TermoLOG/issues/18) | Cadastrar a validade da calibração; avisar quando estiver vencendo; sinalizar no painel. | [#141](https://github.com/ES2-UFPI/TermoLOG/issues/141) (2), [#142](https://github.com/ES2-UFPI/TermoLOG/issues/142) (3), [#143](https://github.com/ES2-UFPI/TermoLOG/issues/143) (2) | 7 | |
+| Indicador de conformidade geral e por sala [#19](https://github.com/ES2-UFPI/TermoLOG/issues/19) | Calcular os indicadores; mostrar no painel. | [#144](https://github.com/ES2-UFPI/TermoLOG/issues/144) (3), [#145](https://github.com/ES2-UFPI/TermoLOG/issues/145) (2) | 5 | |
+| Alerta para o plantão fora do horário comercial [#20](https://github.com/ES2-UFPI/TermoLOG/issues/20) | Cadastrar horário comercial e plantão; direcionar ao plantão os alertas fora do horário; criar a tela. | [#146](https://github.com/ES2-UFPI/TermoLOG/issues/146) (2), [#147](https://github.com/ES2-UFPI/TermoLOG/issues/147) (3), [#148](https://github.com/ES2-UFPI/TermoLOG/issues/148) (2) | 7 | |
+| Acesso ao painel pelo celular [#14](https://github.com/ES2-UFPI/TermoLOG/issues/14) | Deixar as telas responsivas; publicar o painel com HTTPS. | [#139](https://github.com/ES2-UFPI/TermoLOG/issues/139) (5), [#140](https://github.com/ES2-UFPI/TermoLOG/issues/140) (3) | 8 | |
+| Diagrama do restaurante com status das câmaras frias [#13](https://github.com/ES2-UFPI/TermoLOG/issues/13) | Guardar a planta e a posição das salas; criar a tela do diagrama com o status por cor; posicionar as salas pelo painel. | [#136](https://github.com/ES2-UFPI/TermoLOG/issues/136) (3), [#137](https://github.com/ES2-UFPI/TermoLOG/issues/137) (5), [#138](https://github.com/ES2-UFPI/TermoLOG/issues/138) (3) | 11 | |
+| Mapeamento térmico da sala antes da instalação [#6](https://github.com/ES2-UFPI/TermoLOG/issues/6) | Definir o checklist de site survey; guardar o survey e os anexos; criar o formulário na tela da sala. | [#129](https://github.com/ES2-UFPI/TermoLOG/issues/129) (1), [#130](https://github.com/ES2-UFPI/TermoLOG/issues/130) (5), [#131](https://github.com/ES2-UFPI/TermoLOG/issues/131) (3) | 9 | |
+| Alarme sonoro local em desvios extremos [#21](https://github.com/ES2-UFPI/TermoLOG/issues/21) | Definir desvio extremo e enviar o limite na configuração; apitar no nó de borda e parar pelo botão local; registrar acionamento e desligamento. | [#149](https://github.com/ES2-UFPI/TermoLOG/issues/149) (2), [#150](https://github.com/ES2-UFPI/TermoLOG/issues/150) (5), [#151](https://github.com/ES2-UFPI/TermoLOG/issues/151) (5) | 12 | |
+| Controle automático da climatização [#22](https://github.com/ES2-UFPI/TermoLOG/issues/22) | Definir o hardware e os limites de segurança; vincular o equipamento à sala; acionar a climatização no nó; registrar e mostrar as ações automáticas. | [#152](https://github.com/ES2-UFPI/TermoLOG/issues/152) (2), [#153](https://github.com/ES2-UFPI/TermoLOG/issues/153) (3), [#154](https://github.com/ES2-UFPI/TermoLOG/issues/154) (8), [#155](https://github.com/ES2-UFPI/TermoLOG/issues/155) (3) | 16 | |
+| Integração com nobreak durante quedas de energia [#23](https://github.com/ES2-UFPI/TermoLOG/issues/23) | Definir a integração; ler o status do nobreak no gateway; guardar o status e alertar bateria crítica; mostrar no painel. | [#156](https://github.com/ES2-UFPI/TermoLOG/issues/156) (2), [#157](https://github.com/ES2-UFPI/TermoLOG/issues/157) (5), [#158](https://github.com/ES2-UFPI/TermoLOG/issues/158) (3), [#159](https://github.com/ES2-UFPI/TermoLOG/issues/159) (2) | 12 | |
 
 ² História aceita na Sprint I. As atividades são correções da revisão do contrato ([#87](https://github.com/ES2-UFPI/TermoLOG/issues/87) a [#92](https://github.com/ES2-UFPI/TermoLOG/issues/92)) e telas para fazer pelo painel o que hoje só existe na API ([#93](https://github.com/ES2-UFPI/TermoLOG/issues/93) a [#96](https://github.com/ES2-UFPI/TermoLOG/issues/96)).
 
 ### Ordem e dependências
 
-- O login ([#55](https://github.com/ES2-UFPI/TermoLOG/issues/55)) vem primeiro: a US12 precisa do usuário da sessão para registrar quem reconheceu o alerta.
-- A [#92](https://github.com/ES2-UFPI/TermoLOG/issues/92) vem antes das demais atividades da US12, porque a lista de alertas segue os nomes que ela define.
-- O nó central é decidido na 1ª reunião da sprint, como combinado na retrospectiva. A [#32](https://github.com/ES2-UFPI/TermoLOG/issues/32) e a [#33](https://github.com/ES2-UFPI/TermoLOG/issues/33) são as de maior risco e correm em paralelo ao resto, com o simulador ([#34](https://github.com/ES2-UFPI/TermoLOG/issues/34)) cobrindo os testes enquanto a placa não envia.
+- O login ([#55](https://github.com/ES2-UFPI/TermoLOG/issues/55)) vem primeiro: a US12, a US24, a US17, a US10 e a US26 precisam do usuário da sessão.
+- A [#92](https://github.com/ES2-UFPI/TermoLOG/issues/92) vem antes das demais atividades da US12, porque a lista de alertas segue os nomes que ela define. A US26 depende da US12, e o relatório de ações corretivas usa a tela de relatórios da US10.
+- A US17 começa pela [#113](https://github.com/ES2-UFPI/TermoLOG/issues/113), que move a abertura de alertas para o `AlertaService`; a US05, a US07, a US18, a US20 e a US23 abrem alertas por esse mesmo caminho.
+- O nó central é decidido na 1ª reunião da sprint, como combinado na retrospectiva. A [#32](https://github.com/ES2-UFPI/TermoLOG/issues/32) e a [#33](https://github.com/ES2-UFPI/TermoLOG/issues/33) correm em paralelo ao resto, com o simulador ([#34](https://github.com/ES2-UFPI/TermoLOG/issues/34)) cobrindo os testes enquanto a placa não envia. As histórias que dependem do firmware (US03, US07, US21, US22 e US23) vêm depois delas.
+- A US16 vem antes da US07, que marca o período sem energia no gráfico da sala.
 - As correções do contrato ([#87](https://github.com/ES2-UFPI/TermoLOG/issues/87) a [#91](https://github.com/ES2-UFPI/TermoLOG/issues/91)) são pequenas e podem ser feitas por quem estiver livre a qualquer momento.
-
-### Mudanças em relação à previsão
-
-| Item previsto | Decisão | Motivo |
-|---|---|---|
-| Notificação de desvios [#17](https://github.com/ES2-UFPI/TermoLOG/issues/17) | Sprint III | Mesmo com um só canal (e-mail), são 13 pontos ([#113](https://github.com/ES2-UFPI/TermoLOG/issues/113), [#114](https://github.com/ES2-UFPI/TermoLOG/issues/114), [#115](https://github.com/ES2-UFPI/TermoLOG/issues/115), [#118](https://github.com/ES2-UFPI/TermoLOG/issues/118)), e o total passaria de 55 |
-| Relatório para a vigilância sanitária [#10](https://github.com/ES2-UFPI/TermoLOG/issues/10) | Sprint III | 13 pontos, acima do que sobra da capacidade |
-| Reconhecimento de alertas [#12](https://github.com/ES2-UFPI/TermoLOG/issues/12) | Antecipado | Cabe na capacidade e entrega valor direto ao cliente, que hoje vê os alertas abertos mas não consegue tratá-los |
-| Ações corretivas após alertas [#26](https://github.com/ES2-UFPI/TermoLOG/issues/26) | Sprint III | Depende da US12 e não cabe na capacidade |
-| Perfis de acesso [#24](https://github.com/ES2-UFPI/TermoLOG/issues/24) | Sprint III | Depende do login e não cabe na capacidade |
