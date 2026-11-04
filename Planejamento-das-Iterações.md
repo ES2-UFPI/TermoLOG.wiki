@@ -16,6 +16,7 @@
 | 04/11/2026 | 2.0 | Planejamento da Sprint II | Davi Sousa |
 | 04/11/2026 | 2.1 | Sprint II passa a cobrir todo o Product Backlog restante | Davi Sousa |
 | 04/11/2026 | 2.2 | Replanejamento da Sprint II: histórias acima da capacidade voltam para o Product Backlog e a US22 passa a ser controle por infravermelho | Luanderson Carvalho |
+| 05/11/2026 | 2.3 | Pontos da US22 revistos no Planning Poker (15) e total da Sprint II corrigido | Luanderson Carvalho |
 
 ## Estimativas
 
@@ -175,7 +176,7 @@ O time tem 4 pontos, um por integrante. Todos concluíram as atividades atribuí
 | Data de término | 17/11/2026 |
 | Duração (prevista) | 13 dias |
 | Líder da Sprint | [Davi Sousa](https://github.com/SoaresDavidson) |
-| Total de pontos planejados | 154 |
+| Total de pontos planejados | 156 |
 
 **Meta:** login e perfis de acesso, coleta pela placa real via LoRa, tratamento e notificação de alertas, relatórios para a vigilância sanitária, gráficos e indicadores no painel e controle do ar-condicionado por infravermelho pelo painel.
 
@@ -213,7 +214,7 @@ A Sprint II é a última iteração da disciplina. As linhas estão na ordem de 
 | Indicador de conformidade geral e por sala [#19](https://github.com/ES2-UFPI/TermoLOG/issues/19) | Calcular os indicadores; mostrar no painel. | [#144](https://github.com/ES2-UFPI/TermoLOG/issues/144) (3), [#145](https://github.com/ES2-UFPI/TermoLOG/issues/145) (2) | 5 | |
 | Alerta para o plantão fora do horário comercial [#20](https://github.com/ES2-UFPI/TermoLOG/issues/20) | Cadastrar horário comercial e plantão; direcionar ao plantão os alertas fora do horário; criar a tela. | [#146](https://github.com/ES2-UFPI/TermoLOG/issues/146) (2), [#147](https://github.com/ES2-UFPI/TermoLOG/issues/147) (3), [#148](https://github.com/ES2-UFPI/TermoLOG/issues/148) (2) | 7 | |
 | Acesso ao painel pelo celular [#14](https://github.com/ES2-UFPI/TermoLOG/issues/14) | Deixar as telas responsivas. | [#139](https://github.com/ES2-UFPI/TermoLOG/issues/139) (5) | 5 | |
-| Controle da climatização por infravermelho pelo painel [#22](https://github.com/ES2-UFPI/TermoLOG/issues/22) ³ | Criar os comandos de climatização na API e entregá-los ao gateway; emitir o comando infravermelho no nó de borda; controlar o ar-condicionado na tela da sala. | [#160](https://github.com/ES2-UFPI/TermoLOG/issues/160) (5), [#161](https://github.com/ES2-UFPI/TermoLOG/issues/161) (5), [#162](https://github.com/ES2-UFPI/TermoLOG/issues/162) (3) | 13 | |
+| Controle da climatização por infravermelho pelo painel [#22](https://github.com/ES2-UFPI/TermoLOG/issues/22) ³ | Criar os comandos de climatização na API e entregá-los ao gateway; emitir o comando infravermelho no nó de borda; controlar o ar-condicionado na tela da sala. | [#160](https://github.com/ES2-UFPI/TermoLOG/issues/160) (5), [#161](https://github.com/ES2-UFPI/TermoLOG/issues/161) (8), [#162](https://github.com/ES2-UFPI/TermoLOG/issues/162) (2) | 15 | |
 
 ² História aceita na Sprint I. As atividades são correções da revisão do contrato ([#87](https://github.com/ES2-UFPI/TermoLOG/issues/87) a [#92](https://github.com/ES2-UFPI/TermoLOG/issues/92)) e telas para fazer pelo painel o que hoje só existe na API ([#94](https://github.com/ES2-UFPI/TermoLOG/issues/94) e [#95](https://github.com/ES2-UFPI/TermoLOG/issues/95)).
 
