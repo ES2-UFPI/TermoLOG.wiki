@@ -300,6 +300,7 @@ Cria um comando para o nó do sensor, por exemplo apitar o buzzer para localizar
 ### GET `/sensores/{id}/leituras` · Logado
 Histórico de leituras de um sensor, em ordem cronológica ([#39](https://github.com/ES2-UFPI/TermoLOG/issues/39)).
 - **Query:** `inicio` e `fim` (ISO 8601, opcionais), `pagina` (padrão 1), `tamanho` (padrão 100, máximo 1000).
+- `inicio` e `fim` devem vir com fuso. Sem fuso, valem como UTC: `2026-10-16T12:00:00` é o mesmo que `2026-10-16T12:00:00Z` ([#87](https://github.com/ES2-UFPI/TermoLOG/issues/87)).
 - **200:** `{ "sensor_id", "sala_nome", "total", "pagina", "itens": [{ "temperatura", "umidade", "data_hora" }] }`
 - **422:** `{ "detail": "inicio não pode ser depois de fim" }`
 
