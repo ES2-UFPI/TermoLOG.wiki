@@ -16,8 +16,8 @@
 | 04/11/2026 | 2.0 | Planejamento da Sprint II | Davi Sousa |
 | 04/11/2026 | 2.1 | Sprint II passa a cobrir todo o Product Backlog restante | Davi Sousa |
 | 04/11/2026 | 2.2 | Replanejamento da Sprint II: histórias acima da capacidade voltam para o Product Backlog e a US22 passa a ser controle por infravermelho | Luanderson Carvalho |
-| 05/11/2026 | 2.3 | Pontos da US22 revistos no Planning Poker (15) e total da Sprint II corrigido | Luanderson Carvalho |
-| 05/11/2026 | 2.4 | US03, US05, US14, US16, US18, US19 e US20 voltam para o Product Backlog; Sprint II fica com 102 pontos | Luanderson Carvalho |
+| 04/11/2026 | 2.3 | Pontos da US22 revistos no Planning Poker (15) e total da Sprint II corrigido | Luanderson Carvalho |
+| 04/11/2026 | 2.4 | US03, US05, US14, US16, US18, US19 e US20 voltam para o Product Backlog; Sprint II fica com 102 pontos | Luanderson Carvalho |
 
 ## Estimativas
 
