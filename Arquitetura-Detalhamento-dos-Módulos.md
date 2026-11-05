@@ -75,6 +75,9 @@ classDiagram
         +tipo: TipoDoDesvio
         +data_hora: datetime
         +situacao: Situacao
+        +reconhecido_em: datetime
+        +acao_corretiva: str
+        +encerrado_em: datetime
     }
     Sala "1" --> "0..*" Sensor : tem
     Gateway "1" --> "0..*" Sensor : atende

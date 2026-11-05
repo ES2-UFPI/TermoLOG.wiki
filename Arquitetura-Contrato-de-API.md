@@ -316,11 +316,11 @@ Cadastra um gateway e gera a chave de API que ele usa para se autenticar ([1.1](
 
 ### 2.7 Alertas
 
-Um alerta passa por `pendente` → `reconhecido` → `encerrado`. Depois de encerrado ele não muda mais (US25).
+Um alerta passa por `pendente` → `reconhecido` → `encerrado`. Depois de encerrado ele não muda mais (US25). Os nomes dos campos são os da tabela `alertas` ([#92](https://github.com/ES2-UFPI/TermoLOG/issues/92)).
 
 ### GET `/alertas` · Logado
-Lista os alertas, com os mais recentes primeiro. Pendentes e reconhecidos aparecem separados no painel filtrando por `status` (US12).
-- **Query:** `status` (`pendente`, `reconhecido` ou `encerrado`, opcional), `sala_id` (opcional).
+Lista os alertas, com os mais recentes primeiro. Pendentes e reconhecidos aparecem separados no painel filtrando por `situacao` (US12).
+- **Query:** `situacao` (`pendente`, `reconhecido` ou `encerrado`, opcional), `sala_id` (opcional).
 - **200:**
 ```json
 [
@@ -329,18 +329,21 @@ Lista os alertas, com os mais recentes primeiro. Pendentes e reconhecidos aparec
     "sala_id": 1,
     "sala_nome": "Câmara fria 1",
     "sensor_id": 12,
-    "tipo": "fora_da_faixa",
-    "status": "reconhecido",
-    "aberto_em": "2026-10-16T14:30:05-03:00",
-    "leitura": { "temperatura": 9.1, "umidade": 61.0, "data_hora": "2026-10-16T14:30:00-03:00" },
+    "tipo": "temperatura_acima",
+    "situacao": "reconhecido",
+    "data_hora": "2026-10-16T17:30:05Z",
+    "leitura": { "temperatura": 9.1, "umidade": 61.0, "data_hora": "2026-10-16T17:30:00Z" },
     "reconhecido_por": { "id": 3, "nome": "Ana" },
-    "reconhecido_em": "2026-10-16T14:35:10-03:00",
+    "reconhecido_em": "2026-10-16T17:35:10Z",
     "acao_corretiva": null,
     "encerrado_em": null
   }
 ]
 ```
-`tipo` pode ser `fora_da_faixa` ou `sem_leitura`. Num alerta `sem_leitura`, o campo `leitura` vem `null`.
+- `tipo` diz a grandeza e o lado do desvio em relação à faixa da sala: `temperatura_abaixo`, `temperatura_acima`, `umidade_abaixo` ou `umidade_acima`. Uma leitura com temperatura e umidade fora da faixa abre um alerta para cada uma.
+- `data_hora` é a hora em que o backend abriu o alerta; a hora da medição é a `data_hora` da `leitura` que o abriu.
+- Enquanto um alerta está `pendente`, as leituras seguintes da sala com o mesmo `tipo` não abrem outro.
+- `reconhecido_por` vem `null` até o login ([#55](https://github.com/ES2-UFPI/TermoLOG/issues/55)), que cria os usuários.
 
 ### POST `/alertas/{id}/reconhecer` · Logado
 Marca o alerta como visto (US12). Quem reconheceu e quando saem da sessão, nunca do corpo da requisição.
