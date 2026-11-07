@@ -238,6 +238,7 @@ Situação atual de todas as salas em uma chamada ([#45](https://github.com/ES2-
     "faixa": { "temperatura_min": 2.0, "temperatura_max": 8.0, "umidade_min": 40.0, "umidade_max": 70.0 },
     "intervalo_leitura_s": null,
     "status": "fora_da_faixa",
+    "conformidade_24h": 87.5,
     "leituras": [
       { "sensor_id": 12, "temperatura": 9.1, "umidade": 61.0, "data_hora": "2026-10-16T17:30:00Z" },
       { "sensor_id": 13, "temperatura": 5.0, "umidade": 60.5, "data_hora": "2026-10-16T17:30:02Z" }
@@ -250,7 +251,21 @@ Situação atual de todas as salas em uma chamada ([#45](https://github.com/ES2-
   - `sem_leitura`: a lista está vazia;
   - `fora_da_faixa`: pelo menos uma leitura da lista está fora da faixa da sala;
   - `ok`: todas estão dentro da faixa, inclusive quando a sala não tem faixa.
+- `conformidade_24h` é o percentual (0 a 100, uma casa decimal) das leituras da sala nas **últimas 24 h** que ficaram dentro da faixa, somando todos os sensores ([#144](https://github.com/ES2-UFPI/TermoLOG/issues/144), US19):
+  - a janela vai de 24 h antes até o momento da consulta; leitura com `data_hora` no futuro não entra;
+  - vale a classificação gravada com cada leitura, ou seja, a faixa que a sala tinha na hora da medição. Mudar a faixa depois não altera o valor;
+  - vem `null` quando a sala não tem leitura nessa janela. Sala sem leitura não conta como conforme (100) nem como não conforme (0).
 - `intervalo_leitura_s` vem `null` até a US03.
+
+### GET `/salas/indicadores` · Logado
+Resumo do painel: quantas salas estão dentro da faixa agora ([#144](https://github.com/ES2-UFPI/TermoLOG/issues/144), US19).
+- **200:**
+```json
+{ "salas_dentro_da_faixa": 66.7, "salas_ok": 2, "salas_fora_da_faixa": 1, "salas_sem_leitura": 1 }
+```
+- As contagens usam o mesmo `status` de `GET /salas/status`.
+- `salas_dentro_da_faixa` é o percentual (0 a 100, uma casa decimal) de salas `ok` entre as salas com leitura: `salas_ok / (salas_ok + salas_fora_da_faixa)`. Salas `sem_leitura` ficam fora da conta.
+- Vem `null` quando nenhuma sala tem leitura.
 
 ### 2.4 Salas
 

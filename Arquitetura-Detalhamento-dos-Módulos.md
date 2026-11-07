@@ -120,6 +120,7 @@ classDiagram
         +obter(sala_id) Sala
         +editar(sala_id, campos) Sala
         +status() list
+        +conformidade(agora) dict
     }
     class SensorService {
         -sessao: Session
