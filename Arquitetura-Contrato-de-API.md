@@ -187,7 +187,7 @@ Resposta **201**:
 ### 2.1 Autenticação e perfis
 
 - Depois do login, o dashboard manda o token em todas as requisições: `Authorization: Bearer <token>`.
-- A sessão expira após **30 minutos sem requisições** (US27). Depois disso qualquer rota responde 401 e o dashboard volta para a tela de login.
+- A sessão expira após **30 minutos sem requisições** (US27). Depois disso qualquer rota responde 401 e o dashboard volta para a tela de login. A busca automática do painel a cada 30 s conta como requisição, então, com a aba aberta, quem encerra a sessão é o próprio dashboard: após 30 minutos sem clique nem tecla, a próxima ação chama `POST /auth/logout` e volta para a tela de login.
 - Perfis (US24): `administrador` e `visualizador`. As rotas marcadas como **Admin** respondem 403 para o visualizador, e a tentativa fica registrada.
 
 **Erros comuns a todas as rotas** (não se repetem abaixo):
