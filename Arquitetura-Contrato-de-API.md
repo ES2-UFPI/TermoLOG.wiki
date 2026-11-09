@@ -50,7 +50,8 @@ Authorization: Bearer <chave_api>
 | 401 | `{ "detail": "credencial inválida" }`. Chave ausente, inválida ou revogada. | Não reenvia em loop: espera com backoff (ex. 1, 2, 4… até 5 min), mantém a fila e sinaliza o erro (LED ou log). |
 | 403 | `{ "detail": "credencial não pertence a este gateway" }`. A chave é válida, mas o `{id}` da URL é de outro gateway. | Erro de configuração do firmware: registra no log e mantém a fila. |
 
-O backend confere a chave e o `{id}` antes de ler o corpo da requisição.
+O backend confere a chave e o `{id}` antes de validar os campos do lote: com credencial errada, um lote com campo faltando ou inválido responde 401/403. A exceção é um corpo que nem é JSON válido, que responde **422** mesmo com a chave errada, porque o corpo é lido antes da autenticação. O JSON é gerado pelo firmware, então JSON quebrado é defeito dele ([#90](https://github.com/ES2-UFPI/TermoLOG/issues/90)).
+
 
 ### POST `/gateways/{id}/leituras` · Gateway
 
@@ -102,7 +103,7 @@ Registra um lote de leituras que o gateway recebeu dos seus nós ([#30](https://
 | `config` | Configuração completa dos sensores do gateway, só quando `versao_config` está desatualizada. Se não, `null` ([1.4](#14-configuração)). |
 | `comandos` | Comandos pendentes para os nós desse gateway. Lista vazia se não houver. |
 
-- **422:** lote malformado (JSON inválido, sem `lote_id` ou com mais de 100 leituras). O gateway descarta o lote e registra o erro no log, porque reenviar não resolve: o problema está no firmware.
+- **422:** lote malformado (JSON inválido, sem `lote_id` ou com mais de 100 leituras). JSON inválido responde 422 antes de a chave ser conferida ([1.1](#11-autenticação)). O gateway descarta o lote e registra o erro no log, porque reenviar não resolve: o problema está no firmware.
 - **401 / 403:** ver [1.1](#11-autenticação).
 
 ### 1.2 Regras do envio
