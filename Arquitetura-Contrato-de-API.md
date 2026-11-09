@@ -379,6 +379,10 @@ Registra a ação corretiva e encerra o alerta (US26).
 Relatório de leituras de uma sala num período, para a vigilância sanitária (US10, US15).
 - **Query:** `sala_id`, `inicio`, `fim`, `formato` (`pdf`, `xlsx` ou `csv`).
 - **200:** o arquivo, com `Content-Type` do formato e `Content-Disposition: attachment`.
+- **Cabeçalho do relatório:** nome do estabelecimento (variável de ambiente `ESTABELECIMENTO_NOME`; sem ela, "Não informado"), sala, período, responsável técnico (o usuário logado) e faixa configurada da sala.
+- **Tabela:** data e hora no horário de Brasília, temperatura, umidade e ID do sensor, em ordem cronológica. Período sem leituras gera o arquivo com o cabeçalho e a tabela vazia.
+- **422:** `inicio` ou `fim` sem fuso, `inicio` depois de `fim` ou formato ainda não disponível. Hoje só `csv` está pronto; `pdf` e `xlsx` entram com a [#107](https://github.com/ES2-UFPI/TermoLOG/issues/107) e a [#108](https://github.com/ES2-UFPI/TermoLOG/issues/108).
+- **404:** `{ "detail": "sala não encontrada" }`
 
 ### GET `/relatorios/alertas` · Logado
 Relatório dos alertas e das ações corretivas de uma sala num período (US26).
