@@ -111,7 +111,13 @@ classDiagram
         +registrar_lote(gateway_id, lote_id, leituras) Lote
         +historico_do_sensor(sensor_id, inicio, fim, pagina, tamanho)
         -_motivo_da_rejeicao(leitura, sensor, agora) str?
-        -_abrir_alertas(leitura, sala, tipos, agora)
+    }
+    class AlertaService {
+        -sessao: Session
+        -observadores: list~ObservadorDeAlerta~
+        +inscrever(observador)
+        +abrir(leitura, sala, tipos, agora)
+        +avisar()
     }
     class SalaService {
         -sessao: Session
@@ -140,9 +146,11 @@ classDiagram
     SalaService --> Session
     SensorService --> Session
     GatewayService --> Session
+    AlertaService --> Session
     LeituraService ..> Leitura : grava
     LeituraService ..> Lote : grava
-    LeituraService ..> Alerta : abre
+    LeituraService ..> AlertaService : abrir(leitura, sala, tipos, agora)
+    AlertaService ..> Alerta : abre
     LeituraService ..> SalaService : desvios(leitura, sala)
     SalaService ..> Sala
     SensorService ..> Sensor
@@ -171,7 +179,7 @@ Cadastro de salas e sensores. Cada sensor tem um ID único e fica vinculado a um
 
 Abre um alerta quando uma leitura sai da faixa da sala ou quando a sala fica sem enviar leituras. O alerta começa como pendente, passa a reconhecido quando alguém confirma no painel que viu (fica registrado quem e quando) e é encerrado quando a ação corretiva é registrada. Depois de encerrado não pode mais ser alterado.
 
-**Componentes:** `Alerta` (já criado). Previstos: `AlertaService` e as situações `Pendente`, `Reconhecido` e `Encerrado`
+**Componentes:** `Alerta` e `AlertaService` (já criados). Previstas: as situações `Pendente`, `Reconhecido` e `Encerrado`
 
 **Histórias relacionadas:** US07, US11, US12, US25, US26
 
@@ -394,8 +402,8 @@ classDiagram
     class AlertaService {
         -observadores: list~ObservadorDeAlerta~
         +inscrever(observador)
-        +abrir(leitura, sala, tipo)
-        -avisar(alerta)
+        +abrir(leitura, sala, tipos, agora)
+        +avisar()
     }
     class ObservadorDeAlerta {
         <<interface>>
@@ -415,19 +423,27 @@ classDiagram
 
 ```mermaid
 sequenceDiagram
+    participant R as Rota do lote
     participant L as LeituraService
     participant A as AlertaService
     participant N as NotificacaoService
     participant C as ComandoDeAlarme
-    L->>A: abrir(leitura, sala, tipo)
-    A->>A: grava o alerta pendente
+    R->>L: registrar_lote(...)
+    L->>A: abrir(leitura, sala, tipos, agora)
+    A->>A: grava o alerta pendente e guarda os novos
+    R->>R: sessao.commit()
+    R->>A: avisar()
     A->>N: alerta_aberto(alerta)
     N->>N: envia pelos canais (Strategy)
     A->>C: alerta_aberto(alerta)
     C->>C: enfileira o comando para o gateway
 ```
 
-Hoje a abertura do alerta fica no `LeituraService._abrir_alertas` (#43). Quando as notificações entrarem, essa parte passa para o `AlertaService`, e o `LeituraService` continua sem conhecer nenhum observador. Os observadores só são avisados quando um alerta novo é de fato aberto: uma leitura que só mantém um alerta pendente não gera aviso repetido.
+O `AlertaService` fica em `alertas/service.py` (#113). O `LeituraService` chama `abrir` para cada leitura fora da faixa e não conhece nenhum observador. Os observadores são inscritos na dependência `alerta_service`, em `alertas/router.py`, e por enquanto a lista está vazia: as notificações (#115) e o comando de alarme entram ali.
+
+- Só um alerta novo gera aviso. O `INSERT` usa `ON CONFLICT DO NOTHING` com `RETURNING`, então uma leitura que só mantém um alerta pendente não volta na consulta e não é avisada.
+- A rota chama `avisar()` depois do `commit`. Assim nenhum observador recebe um alerta que a transação desfez.
+- Um erro em um observador vai para o log. Os outros observadores recebem o aviso e o lote continua gravado.
 
 ### 4.4 Padrões já presentes no código
 
