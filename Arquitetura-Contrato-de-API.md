@@ -226,6 +226,39 @@ Encerra a sessão atual. O token deixa de valer.
 Retorna o usuário da sessão. O dashboard usa para decidir o que mostrar conforme o perfil.
 - **200:** `{ "id", "nome", "email", "perfil" }`
 
+### GET `/auth/me/canais` · Logado
+Canais por onde o usuário da sessão recebe os alertas (US17, [#114](https://github.com/ES2-UFPI/TermoLOG/issues/114)). Não há rota para ver ou alterar os canais de outro usuário.
+- **200:** a lista na ordem do último `PUT`; vazia se o usuário não escolheu nenhum canal.
+```json
+[
+  { "tipo": "email", "destino": "ana@exemplo.com", "ativo": true },
+  { "tipo": "telegram", "destino": "-1001234567890", "ativo": true },
+  {
+    "tipo": "push",
+    "destino": {
+      "endpoint": "https://fcm.googleapis.com/fcm/send/abc123",
+      "keys": { "p256dh": "BNcRdre...", "auth": "tBHItJI5svbpez7KI4CCXg" }
+    },
+    "ativo": false
+  }
+]
+```
+
+### PUT `/auth/me/canais` · Logado
+Substitui a lista inteira de canais do usuário da sessão. Lista vazia remove todos.
+- **Req:** a lista no formato acima, com até 10 canais. `ativo` é opcional (padrão `true`); um canal com `ativo: false` fica guardado, mas não recebe alertas. Vários canais podem estar ativos ao mesmo tempo.
+- **200:** a lista salva, já normalizada, no formato do `GET`.
+- **422:** destino inválido para o tipo, tipo desconhecido, canal repetido ou mais de 10 canais. Os canais anteriores não mudam.
+
+| `tipo` | `destino` | Regra |
+|---|---|---|
+| `email` | texto | Endereço de e-mail válido. É guardado em minúsculas e sem espaços nas pontas. |
+| `telegram` | texto | `chat_id` numérico, diferente de 0; negativo para grupos. O nome público (`@canal`) não é aceito, porque o bot precisa do número. Enviado como texto, não como número. |
+| `push` | objeto | A inscrição que o navegador devolve em `PushSubscription.toJSON()`: `endpoint` em `https` (até 2048 caracteres) e `keys.p256dh` (65 bytes) e `keys.auth` (16 bytes) em base64url. Campos a mais, como `expirationTime`, são ignorados. |
+
+Um canal é repetido quando tem o mesmo `tipo` e o mesmo destino depois de normalizado (no push, o mesmo `endpoint`).
+
+
 ### 2.3 Painel
 
 ### GET `/salas/status` · Logado
@@ -393,4 +426,4 @@ Relatório dos alertas e das ações corretivas de uma sala num período (US26).
 ## Fora deste contrato por enquanto
 
 - Nenhuma rota altera ou exclui leituras ou alertas encerrados ([#54](https://github.com/ES2-UFPI/TermoLOG/issues/54), US25). Isso é proposital.
-- Cadastro de usuários, canais de notificação e plantão (US17, US20, US24) e calibração dos sensores (US18) entram aqui quando forem planejados.
+- Cadastro de usuários e plantão (US20, US24) e calibração dos sensores (US18) entram aqui quando forem planejados.
