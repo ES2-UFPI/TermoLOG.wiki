@@ -217,6 +217,7 @@ Inicia a sessão com e-mail e senha (US27).
 - **Req:** `{ "email", "senha" }`
 - **200:** `{ "token", "expira_em", "usuario": { "id", "nome", "email", "perfil" } }`
 - **401:** `{ "detail": "e-mail ou senha inválidos" }`. A mensagem é a mesma para e-mail inexistente e senha errada.
+- **429:** `{ "detail": "muitas tentativas, tente mais tarde" }`, com o cabeçalho `Retry-After` (segundos até poder tentar de novo). Vem depois de 5 logins errados no mesmo e-mail ou 20 vindos do mesmo IP em 15 minutos ([#173](https://github.com/ES2-UFPI/TermoLOG/issues/173)). O limite conta por IP de quem conecta; atrás de um proxy reverso, o IP real vem do `X-Forwarded-For`, se o proxy estiver em `FORWARDED_ALLOW_IPS` (README). Enquanto durar, nem a senha certa entra, e a resposta é a mesma para e-mail cadastrado ou não. As tentativas recusadas com 429 não contam como erro. Um login certo zera a contagem daquele e-mail. O painel mostra o `detail` e não precisa tratar o 429 de outro jeito.
 
 ### POST `/auth/logout` · Logado
 Encerra a sessão atual. O token deixa de valer.
