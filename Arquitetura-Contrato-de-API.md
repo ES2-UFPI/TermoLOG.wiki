@@ -415,7 +415,8 @@ Relatório de leituras de uma sala num período, para a vigilância sanitária (
 - **200:** o arquivo, com `Content-Type` do formato e `Content-Disposition: attachment`.
 - **Cabeçalho do relatório:** nome do estabelecimento (variável de ambiente `ESTABELECIMENTO_NOME`; sem ela, "Não informado"), sala, período, responsável técnico (o usuário logado) e faixa configurada da sala.
 - **Tabela:** data e hora no horário de Brasília, temperatura, umidade e ID do sensor, em ordem cronológica. Período sem leituras gera o arquivo com o cabeçalho e a tabela vazia.
-- **422:** `inicio` ou `fim` sem fuso, `inicio` depois de `fim` ou formato ainda não disponível. Hoje só `csv` está pronto; `pdf` e `xlsx` entram com a [#107](https://github.com/ES2-UFPI/TermoLOG/issues/107) e a [#108](https://github.com/ES2-UFPI/TermoLOG/issues/108).
+- **PDF** ([#107](https://github.com/ES2-UFPI/TermoLOG/issues/107)): A4, com o cabeçalho repetido no topo de todas as páginas e, no rodapé, "Página X de Y" e a hora em que foi gerado. Nenhuma linha da tabela é cortada na quebra de página. Os valores fora da faixa saem em negrito, com a linha em destaque e "(acima)" ou "(abaixo)" ao lado, para continuar legível impresso em preto e branco. A comparação é com a faixa atual da sala, a mesma do cabeçalho: o sistema não guarda a faixa que valia na hora de cada leitura.
+- **422:** `inicio` ou `fim` sem fuso, `inicio` depois de `fim`, formato ainda não disponível ou, no PDF, período com mais de 200.000 leituras (`{ "detail": "o período tem N leituras e o PDF aceita até 200.000: escolha um período menor ou baixe em CSV" }`; um mês de uma sala com 4 sensores ainda cabe). Hoje `csv` e `pdf` estão prontos; `xlsx` entra com a [#108](https://github.com/ES2-UFPI/TermoLOG/issues/108).
 - **404:** `{ "detail": "sala não encontrada" }`
 
 ### GET `/relatorios/alertas` · Logado
