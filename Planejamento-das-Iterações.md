@@ -17,6 +17,7 @@
 | 04/11/2026 | 2.1 | Sprint II passa a cobrir todo o Product Backlog restante | Davi Sousa |
 | 04/11/2026 | 2.2 | Replanejamento da Sprint II: histórias acima da capacidade voltam para o Product Backlog e a US22 passa a ser controle por infravermelho. Histórias removidas: US03, US05, US14, US16, US18, US19 e US20 | Luanderson Carvalho |
 | 05/11/2026 | 2.3 | US16 e US14, as duas primeiras candidatas, voltam para a Sprint II (115 pontos) | Luanderson Carvalho |
+| 10/11/2026 | 2.4 | Burndown parcial da Sprint II, até 10/11 | Davi Sousa |
 
 ## Estimativas
 
@@ -251,3 +252,25 @@ Se o time terminar o compromisso antes de 17/11, as primeiras candidatas a volta
 - A [#160](https://github.com/ES2-UFPI/TermoLOG/issues/160) da US22 cria os comandos no backend e é testada com o simulador, sem a placa. A [#161](https://github.com/ES2-UFPI/TermoLOG/issues/161) cria a janela de recepção do nó (antes prevista na [#124](https://github.com/ES2-UFPI/TermoLOG/issues/124), da US03, que voltou para o Product Backlog) e vem depois da [#33](https://github.com/ES2-UFPI/TermoLOG/issues/33).
 - A US16 e a US14 vêm por último. A [#104](https://github.com/ES2-UFPI/TermoLOG/issues/104) é uma rota logada e depende do login ([#110](https://github.com/ES2-UFPI/TermoLOG/issues/110)); a [#105](https://github.com/ES2-UFPI/TermoLOG/issues/105) usa a rota da [#104](https://github.com/ES2-UFPI/TermoLOG/issues/104). A [#139](https://github.com/ES2-UFPI/TermoLOG/issues/139) revisa todas as telas no celular, então fica melhor depois que as telas da sprint existirem.
 - As correções do contrato ([#87](https://github.com/ES2-UFPI/TermoLOG/issues/87) a [#91](https://github.com/ES2-UFPI/TermoLOG/issues/91)) são pequenas e podem ser feitas por quem estiver livre a qualquer momento.
+
+### Burndown
+
+Pontos restantes no início de cada dia, pela data de fechamento de cada issue no GitHub (horário de Brasília). Entram só as 36 atividades da tabela [Planejamento da Sprint II](#planejamento-da-sprint-ii), que somam 115 pontos. A linha ideal vai de 115 em 05/11 a 0 em 17/11. A linha real vai até 10/11 e será completada até o fim da sprint.
+
+```mermaid
+xychart-beta
+    title "Burndown da Sprint II (pontos restantes)"
+    x-axis ["05/11", "06/11", "07/11", "08/11", "09/11", "10/11", "11/11", "12/11", "13/11", "14/11", "15/11", "16/11", "17/11"]
+    y-axis "Pontos" 0 --> 115
+    line [115, 105.4, 95.8, 86.3, 76.7, 67.1, 57.5, 47.9, 38.3, 28.8, 19.2, 9.6, 0]
+    line [115, 99, 99, 99, 79, 64]
+```
+
+No gráfico, a linha reta é a ideal e a que desce em degraus é a real.
+
+| Dia | 05/11 | 06/11 | 07/11 | 08/11 | 09/11 | 10/11 | 11/11 | 12/11 | 13/11 | 14/11 | 15/11 | 16/11 | 17/11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ideal | 115 | 105,4 | 95,8 | 86,3 | 76,7 | 67,1 | 57,5 | 47,9 | 38,3 | 28,8 | 19,2 | 9,6 | 0 |
+| Real | 115 | 99 | 99 | 99 | 79 | 64 | | | | | | | |
+
+No 1º dia fecharam 16 pontos: o login no backend ([#110](https://github.com/ES2-UFPI/TermoLOG/issues/110)), o modelo de alertas ([#92](https://github.com/ES2-UFPI/TermoLOG/issues/92)) e as telas de sala e sensor ([#94](https://github.com/ES2-UFPI/TermoLOG/issues/94) e [#95](https://github.com/ES2-UFPI/TermoLOG/issues/95)). Nada fechou em 06 e 07/11, e o real passou para cima do ideal a partir de 07/11. Em 08/11 fecharam 20 pontos, 13 deles do envio pela placa via LoRa ([#32](https://github.com/ES2-UFPI/TermoLOG/issues/32) e [#33](https://github.com/ES2-UFPI/TermoLOG/issues/33)). Em 09/11 fecharam mais 15, com o relatório de leituras ([#106](https://github.com/ES2-UFPI/TermoLOG/issues/106) e [#109](https://github.com/ES2-UFPI/TermoLOG/issues/109)) e o `AlertaService` ([#113](https://github.com/ES2-UFPI/TermoLOG/issues/113)). No início de 10/11 restavam 64 pontos, 3 abaixo do ideal.
