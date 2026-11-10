@@ -187,9 +187,9 @@ Abre um alerta quando uma leitura sai da faixa da sala ou quando a sala fica sem
 
 ### 2.4 Notificações
 
-Envia o alerta pelos canais que cada usuário escolheu no perfil: e-mail, push, Telegram. Se o envio falhar em um canal, os outros continuam funcionando. Fora do horário comercial, o aviso vai para o contato de plantão.
+Envia o alerta pelos canais que cada usuário escolheu no perfil: e-mail, push, Telegram. Se o envio falhar em um canal, os outros continuam funcionando. Fora do horário comercial, o aviso vai para o contato de plantão. Cada tentativa de envio (alerta, canal, destino, sucesso ou erro, data e hora) fica na tabela `envios_de_notificacao`, que a US20 também usa.
 
-**Componentes previstos:** `NotificacaoService`, `CanalNotificacao`, `CanalEmail`, `CanalPush`, `CanalTelegram`, `ComandoDeAlarme`
+**Componentes:** `NotificacaoService`, `CanalNotificacao` e `CanalEmail` (já criados, [#115](https://github.com/ES2-UFPI/TermoLOG/issues/115)). Previstos: `CanalPush`, `CanalTelegram`, `ComandoDeAlarme`
 
 **Histórias relacionadas:** US17, US20
 
@@ -246,20 +246,20 @@ São três padrões, cada um resolvendo um problema diferente: **Strategy** para
 classDiagram
     direction LR
     class NotificacaoService {
-        +notificar(usuario, alerta)
+        +alerta_aberto(alerta, sessao)
     }
     class CanalNotificacao {
         <<interface>>
-        +enviar(usuario, alerta)
+        +enviar(canal, alerta)
     }
     class CanalEmail {
-        +enviar(usuario, alerta)
+        +enviar(canal, alerta)
     }
     class CanalPush {
-        +enviar(usuario, alerta)
+        +enviar(canal, alerta)
     }
     class CanalTelegram {
-        +enviar(usuario, alerta)
+        +enviar(canal, alerta)
     }
     NotificacaoService o-- "1..*" CanalNotificacao
     CanalNotificacao <|.. CanalEmail
@@ -288,32 +288,35 @@ classDiagram
     Exportador <|.. ExportadorCSV
 ```
 
-Cada canal envia de um jeito diferente (servidor SMTP no e-mail, a API do Telegram, um serviço de push), mas para o módulo de notificações isso não importa: ele só precisa enviar o alerta.
+Cada canal envia de um jeito diferente (servidor SMTP no e-mail, a API do Telegram, um serviço de push), mas para o módulo de notificações isso não importa: ele só precisa enviar o alerta. O `enviar` recebe o **canal do usuário** (`CanalDoUsuario`), e não o usuário: é no canal que está o destino, que pode ser outro que o do login (um e-mail da equipe, um grupo do Telegram).
 
 ```python
 class CanalNotificacao(ABC):
     @abstractmethod
-    def enviar(self, usuario, alerta): ...
+    def enviar(self, canal, alerta): ...
 
 class CanalEmail(CanalNotificacao):
-    def enviar(self, usuario, alerta):
-        ...  # envio por SMTP
+    def enviar(self, canal, alerta):
+        ...  # envio por SMTP, para canal.destino
 
-class CanalPush(CanalNotificacao):
-    def enviar(self, usuario, alerta):
-        ...  # envio de notificação push
+def canais_padrao():
+    return {"email": CanalEmail()}  # Telegram e push entram aqui
 
-CANAIS = {"email": CanalEmail(), "push": CanalPush()}
+class NotificacaoService:
+    def __init__(self, canais):
+        self.canais = canais
 
-def notificar(usuario, alerta):
-    for nome in usuario.canais:
-        try:
-            CANAIS[nome].enviar(usuario, alerta)
-        except Exception:
-            registrar_falha(alerta, nome)
+    def alerta_aberto(self, alerta, sessao):
+        for canal in canais_ativos(sessao):
+            erro = None
+            try:
+                self.canais[canal.tipo].enviar(canal, alerta)
+            except Exception as falha:
+                erro = str(falha)
+            registrar_envio(sessao, alerta, canal, erro)
 ```
 
-Assim dá para começar só com e-mail e push e adicionar Telegram depois, criando uma classe nova, sem mexer na função `notificar`. O `try` dentro do laço atende o critério da US17 de que a falha em um canal não impede o envio pelos outros.
+Assim dá para começar só com o e-mail e adicionar push e Telegram depois, criando uma classe nova e uma entrada em `canais_padrao`, sem mexer no `NotificacaoService`. O `try` dentro do laço atende o critério da US17 de que a falha em um canal não impede o envio pelos outros, e cada tentativa, com sucesso ou erro, fica registrada em `envios_de_notificacao`. Um canal ativo cujo tipo ainda não tem classe vira um envio com erro no registro.
 
 Na exportação a ideia é a mesma: o relatório monta os dados uma vez só, e quem decide o formato do arquivo é o exportador escolhido.
 
@@ -407,13 +410,13 @@ classDiagram
     }
     class ObservadorDeAlerta {
         <<interface>>
-        +alerta_aberto(alerta)
+        +alerta_aberto(alerta, sessao)
     }
     class NotificacaoService {
-        +alerta_aberto(alerta)
+        +alerta_aberto(alerta, sessao)
     }
     class ComandoDeAlarme {
-        +alerta_aberto(alerta)
+        +alerta_aberto(alerta, sessao)
     }
     LeituraService ..> AlertaService : abre alerta
     AlertaService o-- "0..*" ObservadorDeAlerta
@@ -433,13 +436,13 @@ sequenceDiagram
     A->>A: grava o alerta pendente e guarda os novos
     R->>R: sessao.commit()
     R->>A: avisar()
-    A->>N: alerta_aberto(alerta)
+    A->>N: alerta_aberto(alerta, sessao)
     N->>N: envia pelos canais (Strategy)
-    A->>C: alerta_aberto(alerta)
+    A->>C: alerta_aberto(alerta, sessao)
     C->>C: enfileira o comando para o gateway
 ```
 
-O `AlertaService` fica em `alertas/service.py` (#113). O `LeituraService` chama `abrir` para cada leitura fora da faixa e não conhece nenhum observador. Os observadores são inscritos na dependência `alerta_service`, em `alertas/router.py`, e por enquanto a lista está vazia: as notificações (#115) e o comando de alarme entram ali.
+O `AlertaService` fica em `alertas/service.py` (#113). O `LeituraService` chama `abrir` para cada leitura fora da faixa e não conhece nenhum observador. Os observadores são inscritos na dependência `alerta_service`, em `alertas/router.py`, e hoje a lista tem o `NotificacaoService` (#115), com os canais de `canais_padrao()`. O comando de alarme entra ali também. Cada aviso recebe uma sessão própria (`sessao`), que o `avisar()` commita se o observador terminar sem erro: é nela que o `NotificacaoService` grava o registro dos envios. O `avisar()` roda depois da resposta (`BackgroundTasks`), então um servidor de e-mail lento não atrasa o gateway.
 
 - Só um alerta novo gera aviso. O `INSERT` usa `ON CONFLICT DO NOTHING` com `RETURNING`, então uma leitura que só mantém um alerta pendente não volta na consulta e não é avisada.
 - A rota chama `avisar()` depois do `commit`. Assim nenhum observador recebe um alerta que a transação desfez.
