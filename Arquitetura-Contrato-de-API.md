@@ -312,6 +312,45 @@ Lista as salas.
 Detalhe de uma sala com os sensores dela.
 - **200:** `{ "id", "nome", "descricao", "intervalo_leitura_s", "faixa", "sensores": [{ "id", "gateway_id", "ativo", "data_cadastro" }] }`
 
+### GET `/salas/{id}/historico` · Logado
+Série histórica da sala para o gráfico do painel: temperatura e umidade agregadas em intervalos ([#104](https://github.com/ES2-UFPI/TermoLOG/issues/104), US16). Diferente de `GET /sensores/{id}/leituras` ([#39](https://github.com/ES2-UFPI/TermoLOG/issues/39)), que é por sensor e traz cada leitura, esta é por sala e traz um número limitado de pontos.
+- **Query:** `periodo` (`dia`, `semana` ou `mes`; padrão `dia`) e `fim` (ISO 8601, opcional; padrão: agora). A janela termina em `fim`, o que permite ao gráfico voltar para períodos anteriores. Um `fim` sem fuso vale como UTC ([#87](https://github.com/ES2-UFPI/TermoLOG/issues/87)).
+- **200:**
+```json
+{
+  "sala_id": 1,
+  "nome": "Câmara fria 1",
+  "periodo": "dia",
+  "intervalo_s": 300,
+  "inicio": "2026-10-19T12:10:00Z",
+  "fim": "2026-10-20T12:07:00Z",
+  "faixa": { "temperatura_min": 2.0, "temperatura_max": 8.0, "umidade_min": 40.0, "umidade_max": 70.0 },
+  "pontos": [
+    {
+      "inicio": "2026-10-20T12:05:00Z",
+      "quantidade": 3,
+      "temperatura": { "media": 6.0, "min": 4.0, "max": 8.0 },
+      "umidade": { "media": 60.0, "min": 50.0, "max": 70.0 }
+    }
+  ]
+}
+```
+- Cada ponto resume as leituras de **todos os sensores** da sala no intervalo que começa em `inicio`: `media` (duas casas decimais), `min` e `max` da temperatura e da umidade, e a `quantidade` de leituras.
+- O tamanho do intervalo depende do período e, com ele, o máximo de pontos:
+
+| `periodo` | Duração | `intervalo_s` | Máximo de pontos |
+|---|---|---|---|
+| `dia` | até 24 h | 300 (5 min) | 288 |
+| `semana` | até 7 dias | 3600 (1 h) | 168 |
+| `mes` | até 30 dias | 14400 (4 h) | 180 |
+
+- Os intervalos começam em múltiplos do `intervalo_s` contados a partir de 1970-01-01T00:00:00Z. Por isso o `inicio` da janela e o de cada ponto caem em minuto múltiplo de 5 (`dia`), em hora cheia (`semana`) ou em hora UTC múltipla de 4 (`mes`). A janela vai do `inicio` (o primeiro intervalo inteiro) até `fim`: são exatamente o máximo de pontos, contando para trás a partir do intervalo que contém `fim`. Por isso ela é até um intervalo menor que a duração nominal, e o último intervalo pode estar incompleto.
+- **Intervalo sem leitura não vira ponto**: nenhum valor é inventado nem interpolado. O gráfico deve deixar o vão em branco.
+- `faixa` é a faixa atual da sala, no mesmo formato de `GET /salas/{id}`, para o gráfico marcar a faixa ideal. Os limites `null` não têm linha.
+- Datas sempre em UTC; quem exibe converte para o fuso local.
+- **404:** `{ "detail": "sala não encontrada" }`
+- **422:** `periodo` fora de `dia`, `semana` e `mes`, `fim` que não é uma data ou `fim` fora do intervalo que o calendário suporta (`{ "detail": "fim fora do intervalo suportado" }`).
+
 ### POST `/salas` · Admin
 Cadastra uma sala ([#37](https://github.com/ES2-UFPI/TermoLOG/issues/37)).
 - **Req:** `{ "nome", "descricao"?, "intervalo_leitura_s"?, "faixa"? }`. Sem `faixa`, a sala fica sem limites. `intervalo_leitura_s` é opcional até a US03.
