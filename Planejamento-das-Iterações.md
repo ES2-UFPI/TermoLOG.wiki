@@ -18,6 +18,7 @@
 | 04/11/2026 | 2.2 | Replanejamento da Sprint II: histórias acima da capacidade voltam para o Product Backlog e a US22 passa a ser controle por infravermelho. Histórias removidas: US03, US05, US14, US16, US18, US19 e US20 | Luanderson Carvalho |
 | 05/11/2026 | 2.3 | US16 e US14, as duas primeiras candidatas, voltam para a Sprint II (115 pontos) | Luanderson Carvalho |
 | 10/11/2026 | 2.4 | Burndown parcial da Sprint II, até 10/11 | Davi Sousa |
+| 10/11/2026 | 2.5 | Observação sobre os dias sem fechamento no burndown da Sprint II | Davi Sousa |
 
 ## Estimativas
 
@@ -274,3 +275,5 @@ No gráfico, a linha reta é a ideal e a que desce em degraus é a real.
 | Real | 115 | 99 | 99 | 99 | 79 | 64 | | | | | | | |
 
 No 1º dia fecharam 16 pontos: o login no backend ([#110](https://github.com/ES2-UFPI/TermoLOG/issues/110)), o modelo de alertas ([#92](https://github.com/ES2-UFPI/TermoLOG/issues/92)) e as telas de sala e sensor ([#94](https://github.com/ES2-UFPI/TermoLOG/issues/94) e [#95](https://github.com/ES2-UFPI/TermoLOG/issues/95)). Nada fechou em 06 e 07/11, e o real passou para cima do ideal a partir de 07/11. Em 08/11 fecharam 20 pontos, 13 deles do envio pela placa via LoRa ([#32](https://github.com/ES2-UFPI/TermoLOG/issues/32) e [#33](https://github.com/ES2-UFPI/TermoLOG/issues/33)). Em 09/11 fecharam mais 15, com o relatório de leituras ([#106](https://github.com/ES2-UFPI/TermoLOG/issues/106) e [#109](https://github.com/ES2-UFPI/TermoLOG/issues/109)) e o `AlertaService` ([#113](https://github.com/ES2-UFPI/TermoLOG/issues/113)). No início de 10/11 restavam 64 pontos, 3 abaixo do ideal.
+
+**Observação:** a linha real fica parada em 06 e 07/11 porque o quadro da Sprint 2 no GitHub Projects não seguia a tabela de planejamento. O quadro tinha atividades fora da tabela, como os indicadores de conformidade ([#144](https://github.com/ES2-UFPI/TermoLOG/issues/144), fechada em 07/11), e deixava a US16 e a US14 ([#104](https://github.com/ES2-UFPI/TermoLOG/issues/104), [#105](https://github.com/ES2-UFPI/TermoLOG/issues/105) e [#139](https://github.com/ES2-UFPI/TermoLOG/issues/139)) na coluna Backlog. A equipe pegou atividades pelo quadro, e as que estavam fora da tabela não entram no burndown. Em 10/11 o quadro passou a ter só as 36 atividades da tabela.
