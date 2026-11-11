@@ -255,11 +255,31 @@ Substitui a lista inteira de canais do usuário da sessão. Lista vazia remove t
 | `tipo` | `destino` | Regra |
 |---|---|---|
 | `email` | texto | Endereço de e-mail válido. É guardado em minúsculas e sem espaços nas pontas. |
-| `telegram` | texto | `chat_id` numérico, diferente de 0; negativo para grupos. O nome público (`@canal`) não é aceito, porque o bot precisa do número. Enviado como texto, não como número. |
+| `telegram` | texto | `chat_id` numérico, diferente de 0; negativo para grupos. O nome público (`@canal`) não é aceito, porque o bot precisa do número. Enviado como texto, não como número. O usuário não precisa descobrir o número: [`POST /auth/me/canais/telegram/vinculo`](#post-authmecanaistelegramvinculo--logado) liga o chat por um link. |
 | `push` | objeto | A inscrição que o navegador devolve em `PushSubscription.toJSON()`: `endpoint` em `https` (até 2048 caracteres) e `keys.p256dh` (65 bytes) e `keys.auth` (16 bytes) em base64url. Campos a mais, como `expirationTime`, são ignorados. |
 
 Um canal é repetido quando tem o mesmo `tipo` e o mesmo destino depois de normalizado (no push, o mesmo `endpoint`).
 
+
+### POST `/auth/me/canais/telegram/vinculo` · Logado
+Gera o link que liga um chat do Telegram à conta do usuário da sessão, sem ele precisar saber o `chat_id` (US17, [#116](https://github.com/ES2-UFPI/TermoLOG/issues/116)). O fluxo:
+
+1. O painel chama esta rota e mostra o `link` (ou abre-o).
+2. O usuário abre o link no Telegram e toca em **Iniciar**; o Telegram manda `/start <codigo>` ao bot.
+3. O backend recebe essa mensagem e cria o canal `telegram` do usuário com o `chat_id`; o bot responde no chat que o vínculo foi feito. Não há rota para isso: o backend busca as mensagens do bot no Telegram (*long polling*, `getUpdates`), então funciona sem URL pública. Depois de alguns segundos, o canal aparece em `GET /auth/me/canais`; o painel pode consultar a lista de tempos em tempos enquanto o link está válido.
+
+- **Req:** sem corpo.
+- **201:**
+```json
+{
+  "codigo": "mP3x9Qk2VnT7aB1cD4eF6g",
+  "link": "https://t.me/termolog_bot?start=mP3x9Qk2VnT7aB1cD4eF6g",
+  "expira_em": "2026-11-11T13:10:00Z"
+}
+```
+- **503:** `{ "detail": "Telegram não configurado" }`. O servidor está sem o nome do bot (`TELEGRAM_BOT_USERNAME`).
+
+O código vale por **10 minutos** e **uma única vez**. Cada usuário tem no máximo um vínculo pendente: pedir outro invalida o anterior. O código só aparece nesta resposta; o servidor guarda apenas o hash dele. Um `/start` com código inválido (inclusive fora do formato `A-Z a-z 0-9 _ -`, até 64 caracteres), vencido ou já usado não vincula nada, e o bot responde isso no chat; um `/start` sem código explica como gerar o link. Se o chat já é um canal do usuário, ele é reativado (`ativo: true`) em vez de duplicado. Se o usuário já tem 10 canais, o chat não é vinculado e o bot avisa no chat; o código não é gasto, e vale o mesmo link depois que o usuário remover um canal (se ainda estiver dentro dos 10 minutos).
 
 ### 2.3 Painel
 
