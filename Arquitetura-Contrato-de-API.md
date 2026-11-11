@@ -190,6 +190,7 @@ Resposta **201**:
 - Depois do login, o dashboard manda o token em todas as requisições: `Authorization: Bearer <token>`.
 - A sessão expira após **30 minutos sem requisições** (US27). Depois disso qualquer rota responde 401 e o dashboard volta para a tela de login. A busca automática do painel a cada 30 s conta como requisição, então, com a aba aberta, quem encerra a sessão é o próprio dashboard: após 30 minutos sem clique nem tecla, a próxima ação chama `POST /auth/logout` e volta para a tela de login.
 - Perfis (US24): `administrador` e `visualizador`. As rotas marcadas como **Admin** respondem 403 para o visualizador, e a tentativa fica registrada.
+- **Registro dos acessos negados** ([#98](https://github.com/ES2-UFPI/TermoLOG/issues/98)): cada 403 de rota Admin grava, antes da resposta, o usuário, o método, o caminho pedido (com os ids, sem a query string, cortado em 2048 caracteres) e a data e hora. A gravação não é desfeita pela requisição recusada e, se falhar, a resposta é 500 em vez de 403. O banco recusa alterar ou apagar esses registros (`UPDATE`, `DELETE` e `TRUNCATE`), como nas leituras e nos alertas, e por isso um usuário com registro não pode ser excluído. Não há rota de consulta por enquanto: se for preciso, ela entra neste contrato.
 
 **Erros comuns a todas as rotas** (não se repetem abaixo):
 
