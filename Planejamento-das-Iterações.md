@@ -20,6 +20,7 @@
 | 10/11/2026 | 2.4 | Burndown parcial da Sprint II, até 10/11 | Davi Sousa |
 | 10/11/2026 | 2.5 | Observação sobre os dias sem fechamento no burndown da Sprint II | Davi Sousa |
 | 12/11/2026 | 2.6 | Burndown parcial da Sprint II, até 12/11 | Davi Sousa |
+| 12/11/2026 | 2.7 | Indícios de teste da Sprint II, um por integrante | Davi Sousa |
 
 ## Estimativas
 
@@ -281,3 +282,14 @@ Em 10/11 fecharam 17 pontos: o relatório em PDF ([#107](https://github.com/ES2-
 
 > [!NOTE]
 > **Observação:** a linha real fica parada em 06 e 07/11 porque o quadro da Sprint 2 no GitHub Projects não seguia a tabela de planejamento. O quadro tinha atividades fora da tabela, como os indicadores de conformidade ([#144](https://github.com/ES2-UFPI/TermoLOG/issues/144), fechada em 07/11), e deixava a US16 e a US14 ([#104](https://github.com/ES2-UFPI/TermoLOG/issues/104), [#105](https://github.com/ES2-UFPI/TermoLOG/issues/105) e [#139](https://github.com/ES2-UFPI/TermoLOG/issues/139)) na coluna Backlog. A equipe pegou atividades pelo quadro, e as que estavam fora da tabela não entram no burndown. Em 10/11 o quadro passou a ter só as 36 atividades da tabela.
+
+### Indícios de teste
+
+Um teste automatizado de cada integrante, com o commit que o adicionou ao repositório.
+
+| Dev | Indício de teste | Commit com o teste |
+|---|---|---|
+| SoaresDavidson | `test_alerta_encerrado_nao_muda_mais_de_situacao` (`backend/tests/test_imutabilidade.py`): o banco recusa a volta de um alerta encerrado para pendente | [`814c1d7`](https://github.com/ES2-UFPI/TermoLOG/commit/814c1d7d7228758176f0f76e2d185092c44036ec) fix(backend): restringe as transições de situação do alerta e trava o alerta encerrado #88 |
+| victor-kauan-coder | `test_sala_aceita_limite_de_um_lado_so` (`backend/tests/test_faixa_da_sala.py`): a sala pode ter só a temperatura máxima, só a mínima etc. | [`50d70e8`](https://github.com/ES2-UFPI/TermoLOG/commit/50d70e831c993aadb6808bd66787483960cd7734) test(db): garante que a sala aceita limite de um lado só #40 |
+| Luanderson Carvalho | `test_recusa_leitura_de_sensor_nao_cadastrado_sem_gravar` (`backend/tests/test_ingestao_api.py`): a leitura de um sensor desconhecido não entra no banco | [`91b4ff8`](https://github.com/ES2-UFPI/TermoLOG/commit/91b4ff864ccd27683b3c093c4888103dfec5d265) test(backend): cobre recusa de leituras de sensor não cadastrado e inativo #38 |
+| AthomicalGD (João Pedro Saleh de Sousa) | `test_reenvio_do_lote_nao_grava_de_novo_e_devolve_o_mesmo_resultado` (`backend/tests/test_ingestao_api.py`): o envio de lotes é idempotente | [`1bccf3d`](https://github.com/ES2-UFPI/TermoLOG/commit/1bccf3dfb8affde8a719f0ec5edda1e9929836af) feat(leituras): torna o envio de lotes idempotente #30 |
