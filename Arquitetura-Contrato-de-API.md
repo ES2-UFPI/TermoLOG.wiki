@@ -429,6 +429,8 @@ Cadastra um gateway e gera a chave de API que ele usa para se autenticar ([1.1](
 
 Um alerta passa por `pendente` → `reconhecido` → `encerrado`. Depois de encerrado ele não muda mais (US25). Os nomes dos campos são os da tabela `alertas` ([#92](https://github.com/ES2-UFPI/TermoLOG/issues/92)).
 
+O banco também recusa um `UPDATE` feito por fora da API que saia desse fluxo ([#88](https://github.com/ES2-UFPI/TermoLOG/issues/88)). `reconhecido_por` e `reconhecido_em` só são gravados na passagem de `pendente` para `reconhecido`, e `acao_corretiva` e `encerrado_em` só na passagem de `reconhecido` para `encerrado`.
+
 ### GET `/alertas` · Logado
 Lista os alertas, com os mais recentes primeiro. Pendentes e reconhecidos aparecem separados no painel filtrando por `situacao` (US12).
 - **Query:** `situacao` (`pendente`, `reconhecido` ou `encerrado`, opcional), `sala_id` (opcional).
@@ -454,18 +456,23 @@ Lista os alertas, com os mais recentes primeiro. Pendentes e reconhecidos aparec
 - `tipo` diz a grandeza e o lado do desvio em relação à faixa da sala: `temperatura_abaixo`, `temperatura_acima`, `umidade_abaixo` ou `umidade_acima`. Uma leitura com temperatura e umidade fora da faixa abre um alerta para cada uma.
 - `data_hora` é a hora em que o backend abriu o alerta; a hora da medição é a `data_hora` da `leitura` que o abriu.
 - Enquanto um alerta está `pendente`, as leituras seguintes da sala com o mesmo `tipo` não abrem outro.
-- `reconhecido_por` vem `null` até o login ([#55](https://github.com/ES2-UFPI/TermoLOG/issues/55)), que cria os usuários.
+- `reconhecido_por` vem `null` enquanto o alerta não foi reconhecido.
 
 ### POST `/alertas/{id}/reconhecer` · Logado
 Marca o alerta como visto (US12). Quem reconheceu e quando saem da sessão, nunca do corpo da requisição.
-- **200:** o alerta atualizado.
-- **409:** `{ "detail": "alerta não está pendente" }`
+- **200:** o alerta atualizado, no formato do `GET /alertas`.
+- **409:** `{ "detail": "alerta não está pendente" }`, para alerta reconhecido ou encerrado.
+- **404:** `{ "detail": "alerta não encontrado" }`
+- **422:** `id` fora de 1 a 2.147.483.647.
 
 ### POST `/alertas/{id}/encerrar` · Logado
 Registra a ação corretiva e encerra o alerta (US26).
-- **Req:** `{ "acao_corretiva" }` (obrigatório, não pode ser vazio)
-- **200:** o alerta encerrado.
-- **409:** `{ "detail": "alerta precisa estar reconhecido" }` ou `{ "detail": "alerta já encerrado" }`
+- **Req:** `{ "acao_corretiva" }`, obrigatório, com 1 a 2000 caracteres. O backend remove os espaços das pontas antes de gravar, então um texto só com espaços conta como vazio ([#102](https://github.com/ES2-UFPI/TermoLOG/issues/102)).
+- `encerrado_em` é a hora do servidor. Do corpo, a rota só lê `acao_corretiva`.
+- **200:** o alerta encerrado, no formato do `GET /alertas`.
+- **409:** `{ "detail": "alerta precisa estar reconhecido" }` para alerta pendente, ou `{ "detail": "alerta já encerrado" }`.
+- **404:** `{ "detail": "alerta não encontrado" }`
+- **422:** `acao_corretiva` ausente, vazia ou com mais de 2000 caracteres, ou `id` fora de 1 a 2.147.483.647.
 
 ### 2.8 Relatórios
 
