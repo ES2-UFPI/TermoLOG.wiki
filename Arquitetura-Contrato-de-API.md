@@ -277,7 +277,7 @@ Gera o link que liga um chat do Telegram à conta do usuário da sessão, sem el
   "expira_em": "2026-11-11T13:10:00Z"
 }
 ```
-- **503:** `{ "detail": "Telegram não configurado" }`. O servidor está sem o nome do bot (`TELEGRAM_BOT_USERNAME`).
+- **503:** `{ "detail": "Telegram não configurado" }`. O servidor está sem o token do bot (`TELEGRAM_BOT_TOKEN`) ou o Telegram não respondeu à consulta do nome do bot (token inválido, Telegram fora do ar). O nome do bot é descoberto pelo token (`getMe`) e guardado; `TELEGRAM_BOT_USERNAME`, se definido, só serve para forçá-lo. A resposta é a mesma nos dois casos, nenhum código é gerado, e a causa fica no log do servidor. Uma consulta que falhou não é repetida por 30 segundos.
 
 O código vale por **10 minutos** e **uma única vez**. Cada usuário tem no máximo um vínculo pendente: pedir outro invalida o anterior. O código só aparece nesta resposta; o servidor guarda apenas o hash dele. Um `/start` com código inválido (inclusive fora do formato `A-Z a-z 0-9 _ -`, até 64 caracteres), vencido ou já usado não vincula nada, e o bot responde isso no chat; um `/start` sem código explica como gerar o link. Se o chat já é um canal do usuário, ele é reativado (`ativo: true`) em vez de duplicado. Se o usuário já tem 10 canais, o chat não é vinculado e o bot avisa no chat; o código não é gasto, e vale o mesmo link depois que o usuário remover um canal (se ainda estiver dentro dos 10 minutos).
 
