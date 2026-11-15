@@ -383,6 +383,22 @@ Altera nome, descrição, frequência de leitura ou faixa da sala ([#41](https:/
 - **200:** a sala atualizada.
 - Se a faixa ou o intervalo mudar, a versão da configuração dos gateways da sala aumenta e eles recebem a nova no próximo envio ([1.4](#14-configuração)).
 
+### POST `/salas/{id}/climatizacao` · Admin
+Envia um comando ao ar-condicionado da sala pelo nó de `sensor_climatizacao_id` (US22, #160). O comando segue pelo gateway e chega ao nó no próximo ciclo de leitura dele (1.3).
+- **Req:** `{ "acao": "ligar" }`, `{ "acao": "desligar" }` ou `{ "acao": "ajustar", "temperatura_c": 22 }`. `temperatura_c` é um inteiro de 16 a 30, obrigatório em `ajustar` e recusado nas outras ações.
+- **202:** o comando criado, no formato de um item do `GET`, com `"situacao": "pendente"`. O 202 indica que o comando foi aceito, mas ainda não chegou ao nó.
+- **404:** `{ "detail": "sala não encontrada" }`
+- **409:** `{ "detail": "sensor inativo" }`, quando o sensor de climatização da sala está desativado.
+- **422:** `{ "detail": "sala sem sensor de climatização" }`, ou `acao` e `temperatura_c` fora das regras acima.
+
+### GET `/salas/{id}/climatizacao` · Logado
+Histórico dos comandos de climatização da sala, do mais recente ao mais antigo.
+- **200:** `[{ "id", "sala_id", "sensor_id", "acao", "temperatura_c", "usuario": { "id", "nome" }, "criado_em", "expira_em", "situacao" }]`
+- `usuario` é quem enviou o comando. `situacao` é `pendente`, `entregue` ou `expirado` (1.3).
+- `sala_id` é a sala do momento do comando. Se o sensor de climatização da sala mudar, os comandos do sensor anterior continuam no histórico, com o `sensor_id` antigo.
+- **404:** `{ "detail": "sala não encontrada" }`
+
+
 ### 2.5 Sensores
 
 ### GET `/salas/{id}/sensores` · Admin
