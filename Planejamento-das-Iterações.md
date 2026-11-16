@@ -21,6 +21,7 @@
 | 10/11/2026 | 2.5 | Observação sobre os dias sem fechamento no burndown da Sprint II | Davi Sousa |
 | 12/11/2026 | 2.6 | Burndown parcial da Sprint II, até 12/11 | Davi Sousa |
 | 12/11/2026 | 2.7 | Indícios de teste da Sprint II, um por integrante | Davi Sousa |
+| 16/11/2026 | 2.8 | Burndown parcial da Sprint II, até 16/11 | Victor Kauan |
 
 ## Estimativas
 
@@ -258,7 +259,7 @@ Se o time terminar o compromisso antes de 17/11, as primeiras candidatas a volta
 
 ### Burndown
 
-Pontos restantes no início de cada dia, pela data de fechamento de cada issue no GitHub (horário de Brasília). Entram só as 36 atividades da tabela [Planejamento da Sprint II](#planejamento-da-sprint-ii), que somam 115 pontos. A linha ideal vai de 115 em 05/11 a 0 em 17/11. A linha real vai até 12/11 e será completada até o fim da sprint.
+Pontos restantes no início de cada dia, pela data de fechamento de cada issue no GitHub (horário de Brasília). Entram só as 36 atividades da tabela [Planejamento da Sprint II](#planejamento-da-sprint-ii), que somam 115 pontos. A linha ideal vai de 115 em 05/11 a 0 em 17/11. A linha real vai até 16/11 e será completada no fechamento da sprint.
 
 ```mermaid
 xychart-beta
@@ -266,7 +267,7 @@ xychart-beta
     x-axis ["05/11", "06/11", "07/11", "08/11", "09/11", "10/11", "11/11", "12/11", "13/11", "14/11", "15/11", "16/11", "17/11"]
     y-axis "Pontos" 0 --> 115
     line [115, 105.4, 95.8, 86.3, 76.7, 67.1, 57.5, 47.9, 38.3, 28.8, 19.2, 9.6, 0]
-    line [115, 99, 99, 99, 79, 64, 47, 39]
+    line [115, 99, 99, 99, 79, 64, 47, 39, 27, 19, 16, 8]
 ```
 
 No gráfico, a linha reta é a ideal e a que desce em degraus é a real.
@@ -274,11 +275,13 @@ No gráfico, a linha reta é a ideal e a que desce em degraus é a real.
 | Dia | 05/11 | 06/11 | 07/11 | 08/11 | 09/11 | 10/11 | 11/11 | 12/11 | 13/11 | 14/11 | 15/11 | 16/11 | 17/11 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Ideal | 115 | 105,4 | 95,8 | 86,3 | 76,7 | 67,1 | 57,5 | 47,9 | 38,3 | 28,8 | 19,2 | 9,6 | 0 |
-| Real | 115 | 99 | 99 | 99 | 79 | 64 | 47 | 39 | | | | | |
+| Real | 115 | 99 | 99 | 99 | 79 | 64 | 47 | 39 | 27 | 19 | 16 | 8 | |
 
 No 1º dia fecharam 16 pontos: o login no backend ([#110](https://github.com/ES2-UFPI/TermoLOG/issues/110)), o modelo de alertas ([#92](https://github.com/ES2-UFPI/TermoLOG/issues/92)) e as telas de sala e sensor ([#94](https://github.com/ES2-UFPI/TermoLOG/issues/94) e [#95](https://github.com/ES2-UFPI/TermoLOG/issues/95)). Nada fechou em 06 e 07/11, e o real passou para cima do ideal a partir de 07/11. Em 08/11 fecharam 20 pontos, 13 deles do envio pela placa via LoRa ([#32](https://github.com/ES2-UFPI/TermoLOG/issues/32) e [#33](https://github.com/ES2-UFPI/TermoLOG/issues/33)). Em 09/11 fecharam mais 15, com o relatório de leituras ([#106](https://github.com/ES2-UFPI/TermoLOG/issues/106) e [#109](https://github.com/ES2-UFPI/TermoLOG/issues/109)) e o `AlertaService` ([#113](https://github.com/ES2-UFPI/TermoLOG/issues/113)). No início de 10/11 restavam 64 pontos, 3 abaixo do ideal.
 
 Em 10/11 fecharam 17 pontos: o relatório em PDF ([#107](https://github.com/ES2-UFPI/TermoLOG/issues/107)), o perfil de administrador nas rotas Admin ([#97](https://github.com/ES2-UFPI/TermoLOG/issues/97)), a série histórica por sala ([#104](https://github.com/ES2-UFPI/TermoLOG/issues/104)), os canais de notificação de cada usuário ([#114](https://github.com/ES2-UFPI/TermoLOG/issues/114)) e o envio de alertas por e-mail ([#115](https://github.com/ES2-UFPI/TermoLOG/issues/115)). Em 11/11 fecharam mais 8, com a consulta e o reconhecimento de alertas ([#100](https://github.com/ES2-UFPI/TermoLOG/issues/100) e [#101](https://github.com/ES2-UFPI/TermoLOG/issues/101)), o registro dos acessos negados ([#98](https://github.com/ES2-UFPI/TermoLOG/issues/98)) e a ocultação das ações de administrador para o visualizador ([#99](https://github.com/ES2-UFPI/TermoLOG/issues/99)). No início de 12/11 restavam 39 pontos, 8,9 abaixo do ideal, em 11 atividades abertas. Dessas, 15 pontos são da US22, que depende do nó de borda, e o Telegram ([#116](https://github.com/ES2-UFPI/TermoLOG/issues/116)) e o gráfico da sala ([#105](https://github.com/ES2-UFPI/TermoLOG/issues/105)) já têm PR aberto.
+
+Em 12/11 fecharam 12 pontos: o Telegram ([#116](https://github.com/ES2-UFPI/TermoLOG/issues/116)), o gráfico da sala ([#105](https://github.com/ES2-UFPI/TermoLOG/issues/105)), o encerramento do alerta com a ação corretiva ([#102](https://github.com/ES2-UFPI/TermoLOG/issues/102)) e a tela de canais de notificação ([#118](https://github.com/ES2-UFPI/TermoLOG/issues/118)). Em 13/11 fecharam 8, com a tela de alertas ([#103](https://github.com/ES2-UFPI/TermoLOG/issues/103)) e as telas responsivas no celular ([#139](https://github.com/ES2-UFPI/TermoLOG/issues/139)); em 14/11, o relatório de alertas e ações corretivas ([#119](https://github.com/ES2-UFPI/TermoLOG/issues/119)); e em 15/11, os comandos de climatização na API ([#160](https://github.com/ES2-UFPI/TermoLOG/issues/160)), o controle do ar-condicionado na tela da sala ([#162](https://github.com/ES2-UFPI/TermoLOG/issues/162)) e a opção do relatório de alertas na tela de relatórios ([#121](https://github.com/ES2-UFPI/TermoLOG/issues/121)). No início de 16/11 restavam 8 pontos, 1,6 abaixo do ideal, todos da emissão do comando infravermelho pelo nó de borda ([#161](https://github.com/ES2-UFPI/TermoLOG/issues/161)).
 
 > [!NOTE]
 > **Observação:** a linha real fica parada em 06 e 07/11 porque o quadro da Sprint 2 no GitHub Projects não seguia a tabela de planejamento. O quadro tinha atividades fora da tabela, como os indicadores de conformidade ([#144](https://github.com/ES2-UFPI/TermoLOG/issues/144), fechada em 07/11), e deixava a US16 e a US14 ([#104](https://github.com/ES2-UFPI/TermoLOG/issues/104), [#105](https://github.com/ES2-UFPI/TermoLOG/issues/105) e [#139](https://github.com/ES2-UFPI/TermoLOG/issues/139)) na coluna Backlog. A equipe pegou atividades pelo quadro, e as que estavam fora da tabela não entram no burndown. Em 10/11 o quadro passou a ter só as 36 atividades da tabela.
