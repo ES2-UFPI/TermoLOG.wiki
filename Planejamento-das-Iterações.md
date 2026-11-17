@@ -27,6 +27,7 @@
 | 16/11/2026 | 2.10 | Burndown final da Sprint II e entrega da [#221](https://github.com/ES2-UFPI/TermoLOG/issues/221) | Victor Kauan |
 | 16/11/2026 | 2.11 | Link da release v0.2.0 | Victor Kauan |
 | 16/11/2026 | 2.12 | Situação da US22 no padrão da US01 na Sprint I: atividades da sprint concluídas, história aberta | Victor Kauan |
+| 16/11/2026 | 2.13 | Telas do incremento na Sprint Review II | Victor Kauan |
 
 ## Estimativas
 
@@ -271,6 +272,19 @@ Se o time terminar o compromisso antes de 17/11, as primeiras candidatas a volta
 **Resultado:** 115 de 115 pontos entregues. Os 8 pontos da emissão do comando infravermelho ([#161](https://github.com/ES2-UFPI/TermoLOG/issues/161)) foram entregues pela sub-issue [#221](https://github.com/ES2-UFPI/TermoLOG/issues/221), fechada em 16/11: o nó de borda emite o comando no protocolo configurado na gravação. A [#161](https://github.com/ES2-UFPI/TermoLOG/issues/161) continua aberta com a [#222](https://github.com/ES2-UFPI/TermoLOG/issues/222) (13 pontos) no Product Backlog, porque o ar-condicionado da sala de testes, um Electrolux, ainda não respondeu a nenhum protocolo. Toda atividade passou por PR para a `dev`, revisado e aprovado por outro integrante, com o CI verde (lint, build, testes do backend, testes do frontend e testes no navegador).
 
 **Velocidade:** 115 pontos em 13 dias, pouco mais que o dobro da Sprint I (55 pontos).
+
+O gráfico da sala mostra a temperatura do dia com a faixa ideal e marca em vermelho o período fora da faixa (US16):
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/ES2-UFPI/TermoLOG/images/sprint2-grafico-da-sala.png" width="800" alt="Gráfico de temperatura da câmara fria com a faixa ideal e o período fora da faixa em vermelho">
+</p>
+
+Os canais de alerta no perfil de cada usuário (US17) e o painel no celular com a sala fora da faixa em destaque (US14):
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/ES2-UFPI/TermoLOG/images/sprint2-canais-de-alerta.png" width="560" alt="Tela de canais de alerta no perfil, com e-mail e Telegram">
+  <img src="https://raw.githubusercontent.com/wiki/ES2-UFPI/TermoLOG/images/sprint2-painel-celular.png" width="230" alt="Painel no celular com a câmara fria fora da faixa em destaque">
+</p>
 
 ### O que foi planejado?
 
