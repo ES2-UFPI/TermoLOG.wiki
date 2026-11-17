@@ -24,6 +24,7 @@
 | 16/11/2026 | 2.8 | Burndown parcial da Sprint II, até 16/11 | Victor Kauan |
 | 16/11/2026 | 2.9 | Sprint Review II, testes e integração contínua, e indícios de teste trocados por atividades da Sprint II | Victor Kauan |
 | 16/11/2026 | 2.10 | Burndown final da Sprint II e entrega da [#221](https://github.com/ES2-UFPI/TermoLOG/issues/221) | Victor Kauan |
+| 16/11/2026 | 2.11 | Link da release v0.2.0 | Victor Kauan |
 
 ## Estimativas
 
@@ -261,7 +262,7 @@ Se o time terminar o compromisso antes de 17/11, as primeiras candidatas a volta
 
 ## Sprint Review
 
-**Release:** v0.2.0, com o merge da `dev` na `main` e as release notes (novidades, melhorias e correções). O link entra aqui quando a release for publicada.
+**Release:** [v0.2.0](https://github.com/ES2-UFPI/TermoLOG/releases/tag/v0.2.0), com o merge da `dev` na `main` ([#226](https://github.com/ES2-UFPI/TermoLOG/pull/226)). As release notes listam as novidades, melhorias e correções.
 
 **Resultado:** 115 de 115 pontos entregues. Os 8 pontos da emissão do comando infravermelho ([#161](https://github.com/ES2-UFPI/TermoLOG/issues/161)) foram entregues pela sub-issue [#221](https://github.com/ES2-UFPI/TermoLOG/issues/221), fechada em 16/11: o nó de borda emite o comando no protocolo configurado na gravação. A [#161](https://github.com/ES2-UFPI/TermoLOG/issues/161) continua aberta com a [#222](https://github.com/ES2-UFPI/TermoLOG/issues/222) (13 pontos) no Product Backlog, porque o ar-condicionado da sala de testes, um Electrolux, ainda não respondeu a nenhum protocolo. Toda atividade passou por PR para a `dev`, revisado e aprovado por outro integrante, com o CI verde (lint, build, testes do backend, testes do frontend e testes no navegador).
 
