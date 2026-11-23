@@ -28,10 +28,21 @@
 | 16/11/2026 | 2.11 | Link da release v0.2.0 | Victor Kauan |
 | 16/11/2026 | 2.12 | Situação da US22 no padrão da US01 na Sprint I: atividades da sprint concluídas, história aberta | Victor Kauan |
 | 16/11/2026 | 2.13 | Telas do incremento na Sprint Review II | Victor Kauan |
+| 23/11/2026 | 2.14 | Padrões de projeto usados na Sprint II (Strategy, State e Observer) e por quê | Victor Kauan |
 
 ## Estimativas
 
 As atividades foram estimadas em story points na escala de Fibonacci (1, 2, 3, 5, 8, 13), considerando **complexidade**, **incerteza** e **esforço**. A atividade de referência, com 1 ponto, é a [#38](https://github.com/ES2-UFPI/TermoLOG/issues/38). Os pontos de cada história são a soma das suas atividades, e o valor de cada atividade aparece entre parênteses ao lado da issue. Na Sprint I, o responsável por cada atividade foi atribuído na própria issue. Na Sprint II, as issues não têm responsável definido no planejamento: cada integrante pega a próxima atividade livre do Sprint Backlog, na ordem de execução.
+
+## Padrões de projeto
+
+Três padrões do GoF, introduzidos na Sprint II e detalhados em [Detalhamento dos Módulos, seção 4](Arquitetura-Detalhamento-dos-Módulos#4-padrões-de-projeto):
+
+| Padrão | Onde | Para quê |
+|---|---|---|
+| **Strategy** | `backend/notificacoes/canais.py` (canal de notificação, US17) e `backend/relatorios/exportadores.py` (formato do relatório, US10/US26) | Trocar a forma de fazer a mesma tarefa sem o serviço conhecer cada implementação: um canal (push, por exemplo) ou formato (Excel) novo é só mais uma classe, sem mudar o `NotificacaoService` nem o router de relatórios. |
+| **State** | `backend/alertas/situacoes.py` | O ciclo de vida do alerta (pendente → reconhecido → encerrado, US12) fica numa classe por situação, cada uma só permitindo a sua própria transição. Evita if/elif espalhado pelo serviço e transforma transição inválida (ex.: reabrir um alerta encerrado) num 409, em vez de um estado inconsistente no banco. |
+| **Observer** | `backend/alertas/service.py` (`AlertaService`, sujeito) e `backend/notificacoes/service.py` (`NotificacaoService`, observador) | O `AlertaService` abre e encerra alertas sem saber quem precisa ser avisado disso. Um novo efeito ao abrir um alerta (ex.: o alarme sonoro local, [#21](https://github.com/ES2-UFPI/TermoLOG/issues/21), no Product Backlog) só se inscreve como observador, sem mudar o `AlertaService`. A falha de um observador (um canal de notificação fora do ar) não impede os outros nem a abertura do alerta. |
 
 # Sprint - 1a Iteração
 
